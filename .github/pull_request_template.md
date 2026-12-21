@@ -1,6 +1,8 @@
 ## Scope
 
-What can a user do differently? What remains unchanged?
+What problem does this solve? What remains unchanged? Link a related issue if one exists.
+
+Describe any AI assistance used to produce the change. Use sanitized examples and omit private data.
 
 ## Risk
 
@@ -19,4 +21,5 @@ Name the independent model or tool, revision reviewed, findings, corrections and
 - [ ] I reviewed the actual diff, including new files, dependency changes and privacy.
 - [ ] I checked focus, accessibility, localization, idle work and design when applicable.
 - [ ] An independent AI reviewed the proposed revision.
-- [ ] External contributions have a human maintainer assigned for approval.
+
+For external contributions, the owner or an authorized maintainer must approve before merging.
