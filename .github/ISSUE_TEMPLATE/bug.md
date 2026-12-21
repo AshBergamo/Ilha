@@ -2,6 +2,7 @@
 name: Bug report
 about: Report a reproducible problem without personal data
 title: "[Bug] "
+labels: "bug"
 ---
 
 **Before posting** Issues may be public. Remove names, paths, serial numbers, notifications, URLs, private logs and tokens. Use the [security policy](https://github.com/AshBergamo/Ilha/security/policy) for sensitive problems.

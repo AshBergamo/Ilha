@@ -1,6 +1,6 @@
 # Obsidiana
 
-[Português brasileiro](README.pt-BR.md) · [Release notes](CHANGELOG.md) · [Test results](docs/validation.md) · [Contribute](CONTRIBUTING.md)
+[Português brasileiro](README.pt-BR.md) · [Release notes](CHANGELOG.md) · [Test results](docs/validation.md) · [Contribute](CONTRIBUTING.md) · [Report a bug or suggest a feature](https://github.com/AshBergamo/Ilha/issues/new/choose)
 
 A small Windows overlay for audio, media, device batteries, performance, timers and alerts. Hover at the center of the top edge to open it. Move away to get your workspace back.
 
@@ -16,7 +16,7 @@ A small Windows overlay for audio, media, device batteries, performance, timers 
 
 **[Obsidiana v0.23.0-beta.1](https://github.com/AshBergamo/Ilha/releases/tag/v0.23.0-beta.1) is a prerelease.** The target is Windows 10 build 17763 or later and Windows 11 on x64. See the [validation matrix](docs/validation.md) for tested configurations. No Rust toolchain, Codex account or hardware monitoring utility is required to use the app.
 
-1. Open [GitHub Releases](https://github.com/AshBergamo/Ilha/releases) with an account that has repository access. Choose the installer or portable ZIP under **Assets** and check it against a trusted copy of the SHA-256 manifest. This beta is unsigned. Keep Windows and antivirus protection enabled.
+1. Open the [beta download page](https://github.com/AshBergamo/Ilha/releases/tag/v0.23.0-beta.1). Choose the installer or portable ZIP under **Assets** and check it against a trusted copy of the SHA-256 manifest. This beta is unsigned. Keep Windows and antivirus protection enabled.
 2. Quit any previous copy from its tray menu. Run `Obsidiana-0.23.0-beta.1-x64-Setup.exe` as a regular user. Startup at sign-in is optional. Alternatively extract the **entire** portable ZIP into a new folder and launch `Obsidiana.exe`.
 3. Point at the top center. **Ctrl + Alt + I** reveals the overlay when Windows permits it. Check the tray for the assigned shortcut if another app reserved it. J and K are alternatives. Exclusive fullscreen and captured cursors may limit access.
 4. Open **System → Settings**, or use the tray menu if you hid System. Choose **Tab visibility** or **Preferences and activity**. The language follows Windows by default and can be set to English or Brazilian Portuguese.
@@ -40,7 +40,7 @@ A small Windows overlay for audio, media, device batteries, performance, timers 
 
 - No screen or window capture is used for rendering. Windows notification access is off on a fresh profile. Enable it under **System → Alerts** and review app rules and previews. A temporary alert lets clicks pass through.
 - The profile lives in `%LOCALAPPDATA%\IlhaPessoal` and is shared by portable and installed copies. A previous settings file is kept during migration. One instance runs per login session.
-- Weather sends the chosen city and its resolved coordinates to Open-Meteo. Update checks use the GitHub Releases API without credentials. Stable is the default. Choose Off to stop checks or Beta to include previews. The private feed may be unavailable. Download and installation each require confirmation. An unsigned build cannot authorize an in-app install.
+- Weather sends the chosen city and its resolved coordinates to Open-Meteo. Update checks use the GitHub Releases API without credentials. Stable is the default. Choose Off to stop checks or Beta to include previews. A private repository can prevent the app from checking for updates. Download and installation each require confirmation. An unsigned build cannot authorize an in-app install.
 - Diagnostics show a local summary. After confirmation a browser opens a GitHub draft with the displayed values. Review it before submitting. Issues may become public. See [Security](SECURITY.md).
 - Before removing or moving a copy, remove any connectors you enabled using its guides. Quit from the tray. Use **Installed apps** for Setup, or remove the portable folder you extracted. The profile stays on disk. Developer links refer to the source tree. For recovery, see [installation and rollback](installer/README.md).
 
