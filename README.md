@@ -46,9 +46,11 @@ A small Windows overlay for audio, media, device batteries, performance, timers 
 
 ## Build from source
 
-Use Git, stable Rust for `x86_64-pc-windows-msvc`, Visual Studio C++ build tools and a Windows SDK. In a checkout on the beta branch run these commands in PowerShell.
+Use Git, stable Rust for `x86_64-pc-windows-msvc`, Visual Studio C++ build tools and a Windows SDK. Use the [tagged source](https://github.com/AshBergamo/Ilha/tree/v0.23.0-beta.1) to build this beta. To build your current checkout, start at `cargo build` in the project root. For a fresh copy of the tagged source, run the full block in PowerShell.
 
 ```powershell
+git clone --branch v0.23.0-beta.1 --depth 1 https://github.com/AshBergamo/Ilha.git Obsidiana
+Set-Location Obsidiana
 cargo build --release --locked
 cargo test --locked
 .\target\release\ilha.exe

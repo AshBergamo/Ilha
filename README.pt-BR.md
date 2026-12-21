@@ -46,9 +46,11 @@ Uma ilha no topo do Windows para controlar áudio e mídia, consultar baterias e
 
 ## Compilar
 
-Use Git, Rust estável para `x86_64-pc-windows-msvc`, ferramentas de compilação C++ do Visual Studio e Windows SDK. Execute na raiz da branch da Beta pelo PowerShell.
+Use Git, Rust estável para `x86_64-pc-windows-msvc`, ferramentas de compilação C++ do Visual Studio e Windows SDK. Use o [código-fonte da versão](https://github.com/AshBergamo/Ilha/tree/v0.23.0-beta.1) para compilar esta Beta. Para compilar uma cópia existente, comece em `cargo build` na raiz do projeto. Para baixar e compilar a versão publicada, execute o bloco inteiro no PowerShell.
 
 ```powershell
+git clone --branch v0.23.0-beta.1 --depth 1 https://github.com/AshBergamo/Ilha.git Obsidiana
+Set-Location Obsidiana
 cargo build --release --locked
 cargo test --locked
 .\target\release\ilha.exe
