@@ -10,7 +10,7 @@ The owner and authorized maintainers have equal authority to approve a third-par
 
 ## Where versions belong
 
-Use one [GitHub Release](https://github.com/AshBergamo/Ilha/releases) per distributed version. Commit subjects explain what changed and where. Keep local builds and binaries out of Git. A version bump, branch push or tag alone does not complete a release.
+Use one [GitHub Release](https://github.com/AshBergamo/Ilha/releases) per new app version selected for distribution. A change limited to contributor rules, documentation, tests or CI must never trigger a version bump, tag or release. For example, updating AGENTS.md after a beta leaves the published tag and its assets untouched. Commit subjects explain what changed and where. Keep local builds and binaries out of Git. A version bump, branch push or tag alone does not complete a release.
 
 - Match the version in Cargo.toml, Cargo.lock, the package names, the tag and the release title. Prefix the tag with `v`. Include the version and a short description in the English title.
 - Point the tag at the exact tested source commit, even if documentation has since advanced. Never move a published tag or replace its files. Ship corrections under a new version.
