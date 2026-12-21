@@ -1,0 +1,9 @@
+{
+  "manifest_version": 3,
+  "name": "Obsidiana • Downloads",
+  "version": "0.14.0",
+  "description": "Envia à Ilha apenas a porcentagem agregada dos downloads ativos fora do modo anônimo.",
+  "permissions": ["downloads", "nativeMessaging"],
+  "background": { "service_worker": "worker.js" },
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAz1h4iFgu+fh7kJYmI9qaiNIbGqkY/n2Q1sTQ1fLv9RRlHBx4KA+yDqeKExQ0rDZGdAAPMUu0mJAc4qvgCYPKPSmc0SK+GrC6SLgmLh8A+xnrmcnkEBU0ZYFmh0Zj5+YUCImY59sH20klUMFhzs6bKkOuQ9PMLRWwCxDVEKHuwsiEuf/yEVT2lFt0EZqYlTxXGsXsYIp7N4UUyCJ/9Z9RKxi1isSWHbUjNf7bG2SiCr/ljW4wZcx5VC5KTC0YPR9ltgkEmTf1y8tj3E2N6B3iXOVUu7eXrznO2u58XoMO1gTzSSKXdv3qcUs8IQRz6ej6tvS/nnMICOU3csrWzCK9MwIDAQAB"
+}

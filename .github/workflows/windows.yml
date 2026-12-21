@@ -1,0 +1,46 @@
+name: Windows
+
+on:
+  pull_request:
+  push:
+    branches: [main, "beta/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: windows-2025
+    timeout-minutes: 35
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - name: Select the MSVC x64 toolchain
+        run: |
+          rustup toolchain install stable-x86_64-pc-windows-msvc --profile minimal --component rustfmt,clippy
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          rustup default stable-x86_64-pc-windows-msvc
+      - name: Review sources, test and build
+        run: ./scripts/check.ps1
+      - name: Verify the packaging tool on the temporary runner
+        run: |
+          $setup = Join-Path $env:RUNNER_TEMP innosetup.exe
+          $url = 'https://github.com/jrsoftware/issrc/releases/download/is-6_7_4/innosetup-6.7.4.exe'
+          Invoke-WebRequest -Uri $url -OutFile $setup
+          if ((Get-FileHash $setup).Hash -ne 'a549929319f9120716677c685535ca4671e4b937b5fdc87e2585f32d8eb30e8c') {
+              throw 'Unexpected installer compiler digest.'
+          }
+          $dir = Join-Path $env:RUNNER_TEMP Inno
+          $p = Start-Process $setup -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /CURRENTUSER /NORESTART /DIR=""$dir"" /TYPE=full" -WindowStyle Hidden -Wait -PassThru
+          if ($p.ExitCode) { throw "Inno Setup returned $($p.ExitCode)." }
+      - name: Assemble unsigned packages and test the isolated installation
+        run: ./scripts/package.ps1 -Compiler "$env:RUNNER_TEMP\Inno\ISCC.exe" -TestInstall -Offline
