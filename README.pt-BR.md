@@ -12,6 +12,9 @@ Uma ilha no topo do Windows para controlar áudio e mídia, consultar baterias e
 
 *Prévia exportada pelo renderizador nativo a 150% com dados fictícios. Neste exemplo, o aplicativo simula um computador sem o Codex detectado.*
 
+> **Candidata local · 1.0.0-rc.1**
+> Esta cópia contém uma versão de teste ainda sem publicação. Mantenha a pasta portátil completa e separada. Encerre a Ilha pela bandeja antes de abrir `Obsidiana.exe`. Faça uma cópia do perfil, que é compartilhado com a instalação existente. Os links abaixo continuam apontando para a Beta anterior.
+
 ## Testar a Beta para Windows x64
 
 **A [Obsidiana v0.23.0-beta.1](https://github.com/AshBergamo/Ilha/releases/tag/v0.23.0-beta.1) é uma versão de testes.** O alvo é Windows 10 a partir da compilação 17763 e Windows 11 x64. Veja as configurações verificadas na [matriz de testes](docs/validation.md). Rust, conta do Codex e monitor de hardware são dispensáveis para usar a Ilha.
@@ -40,7 +43,7 @@ Uma ilha no topo do Windows para controlar áudio e mídia, consultar baterias e
 
 - A interface dispensa captura de tela ou de janelas. Num perfil novo, o acesso às notificações do Windows começa desligado. Ative em **Sistema → Avisos** e confira os filtros e as prévias. Os avisos temporários deixam o clique atravessar.
 - A pasta `%LOCALAPPDATA%\IlhaPessoal` é compartilhada pelas versões instalada e portátil. O arquivo de preferências anterior é mantido na migração. Só uma instância roda por sessão do Windows.
-- O clima envia a cidade escolhida e suas coordenadas ao Open-Meteo. A busca de versões consulta a API do GitHub Releases sem credenciais. O padrão é Estável. Selecione Desativado para interromper consultas ou Beta para incluir prévias. Se o repositório estiver privado, a consulta pode falhar. Baixar e instalar exigem confirmações separadas. A cópia sem assinatura bloqueia a instalação pelo atualizador.
+- O clima envia a cidade escolhida e suas coordenadas ao Open-Meteo. A busca de versões consulta a API do GitHub Releases sem credenciais. O padrão é Estável. Selecione Desativado para interromper consultas ou Beta para incluir prévias. Na candidata, **Ajustes → Preferências e atividades → Atualizações** diferencia um canal inacessível de um canal sem versão publicada. Cópias portáteis ou sem assinatura verificada oferecem o link da versão para a atualização manual. Instalações verificadas pedem confirmação para baixar e outra para abrir o instalador. Veja a [política de assinatura](installer/README.md#sign-a-release).
 - O diagnóstico mostra um resumo local. Após confirmação, o navegador abre um rascunho no GitHub com os dados exibidos. Revise antes de publicar. Uma issue pode ficar pública. Consulte a [política de segurança](SECURITY.md).
 - Antes de remover ou mover uma cópia, desfaça os conectores opcionais pelos respectivos guias. Saia pela bandeja. Use **Aplicativos instalados** para a instalação normal ou remova a pasta extraída da portátil. O perfil fica preservado. Os links de desenvolvimento se referem à árvore do código-fonte. Veja [instalação e recuperação](installer/README.md).
 

@@ -2,6 +2,10 @@
   #error Pass the verified staging directory from scripts/package.ps1
 #endif
 [Setup]
+#ifdef SignObsidiana
+SignTool=ObsidianaPublisher
+SignedUninstaller=yes
+#endif
 AppName=Obsidiana
 AppVersion={#Version}
 AppVerName=Obsidiana {#Version}

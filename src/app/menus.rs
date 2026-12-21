@@ -1442,6 +1442,16 @@ pub(super) unsafe fn portable_previews(dir: &std::path::Path) -> Result<()> {
             app.show_page(kind);
             diagnostics::menu_export(dir, label, app.submenu.as_ref().unwrap())?;
         }
+        use crate::updates::Status;
+        for (label, status) in [
+            ("updates-private", Status::Inaccessible),
+            ("updates-empty", Status::NoRelease),
+            ("updates-manual", Status::Manual("1.0.0".into())),
+        ] {
+            app.updates.status = status;
+            app.show_page(Action::Updates);
+            diagnostics::menu_export(dir, label, app.submenu.as_ref().unwrap())?;
+        }
         Ok(())
     })();
     let _ = DestroyWindow(hwnd);

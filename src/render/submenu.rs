@@ -669,8 +669,18 @@ impl Renderer {
                 }
                 match row.target {
                     Target::Page(Action::Activities) => self.bell_icon(39., cy, icon_ink),
-                    Target::Page(Action::Updates) | Target::Choice(431..=433) => {
+                    Target::Page(Action::Updates) | Target::Choice(432) => {
                         self.download_icon(39., cy)
+                    }
+                    Target::Choice(431) => {
+                        self.arc((39., cy), 6., -0.8, 4.7, BLUE, 1.);
+                        self.round_line((39., cy - 9.), (42., cy - 6.), BLUE, 1.6);
+                        self.round_line((42., cy - 6.), (39., cy - 3.), BLUE, 1.6);
+                    }
+                    Target::Choice(433) => {
+                        self.round_line((33., cy + 6.), (45., cy - 6.), BLUE, 1.8);
+                        self.round_line((36., cy - 6.), (45., cy - 6.), BLUE, 1.8);
+                        self.round_line((45., cy - 6.), (45., cy + 3.), BLUE, 1.8);
                     }
                     Target::Page(Action::Support) | Target::Choice(434) => {
                         self.pulse_icon(39., cy, icon_ink)

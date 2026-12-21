@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.0-rc.1 · unreleased Windows candidate
+
+- Order release candidates after betas and before the stable release in both Windows version resources and update checks.
+- Distinguish an inaccessible feed from a channel without a release. Retry a failed check after an hour. Avoid repeating an unchanged offer during a session on the same channel.
+- Direct portable and unverified copies to a manual update. Recheck the selected channel on confirmation and verify the signed installer identity, timestamp and exact version.
+- Add optional Windows SDK signing for the app and Inno Setup. The local unsigned test build cannot authorize an in-app install. No signing provider has been enrolled.
+
 ## [v0.23.0-beta.1](https://github.com/AshBergamo/Ilha/releases/tag/v0.23.0-beta.1) · 2026-12-21 · prerelease
 
 First Windows x64 prerelease based on the 0.22.1 application. The release includes the unsigned installer, portable package, corresponding source archive and SHA-256 manifest.

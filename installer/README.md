@@ -23,9 +23,24 @@ pwsh -File scripts/package.ps1 -TestInstall
 
 If Inno is outside its default x86 Program Files directory, supply `-Compiler 'D:\Tools\Inno Setup 6\ISCC.exe'`. For cached dependencies use `-Offline`. The default output is `dist`. Use `-Output` for a fresh directory on each repeat. Packaging refuses to overwrite an existing artifact. Optional `-PresentMon` accepts only the original [2.6.1 console x64 executable](https://github.com/GameTechDev/PresentMon/releases/tag/v2.6.1) with the pinned SHA-256. The accepted digest is `809c339627136cb618b1c702a330045614d90bed42a9a4c74f0d817d8142845a`. Do not include another binary in its place.
 
-The script uses Cargo.lock, embeds an icon and a version resource, selects the [static C runtime](https://doc.rust-lang.org/reference/linkage.html#static-and-dynamic-c-runtimes), checks the x64 executable and builds a portable ZIP, a per-user installer and a SHA-256 manifest. Output is unsigned unless a separate controlled release process signs it. Verify a downloaded file with `Get-FileHash -Algorithm SHA256` and compare it with an independently trusted manifest.
+The script uses Cargo.lock, embeds an icon and a version resource, selects the [static C runtime](https://doc.rust-lang.org/reference/linkage.html#static-and-dynamic-c-runtimes), checks the x64 executable and builds a portable ZIP, a per-user installer and a SHA-256 manifest. Without signing parameters this produces unsigned local test files. A portable copy always uses manual updates. A signed installation can check, ask to download, and ask again to launch Setup. Verify a downloaded file with `Get-FileHash -Algorithm SHA256` and compare it with an independently trusted manifest.
 
 `-TestInstall` compiles a separate fixture installer locked to a new build subdirectory. It rejects a foreign directory, installs the staged payload, repairs a damaged guide, compares all shipped files and removes the installation while preserving an unrelated marker file. It disables login, shortcuts, app launch and uninstall registration. These production behaviors require a disposable Windows account for verification.
+
+## Sign a release
+
+Use a trusted Windows release machine and a reviewed commit. The [code signing policy](../docs/releases.md#code-signing-policy) applies. The built-in route uses a dedicated trusted code-signing certificate accessible to Windows in `CurrentUser\My`, a protected signing key, a provider-approved HTTPS RFC 3161 endpoint and [SignTool](https://learn.microsoft.com/en-us/windows/win32/seccrypto/signtool) from the x64 Windows SDK. Keep the private key with its provider or hardware. Never save it in Git or give it to PR jobs. Do not install test trust roots.
+
+```powershell
+$thumb = Read-Host 'Public certificate thumbprint'
+$tsa = Read-Host 'Provider HTTPS timestamp URL'
+pwsh -File scripts/package.ps1 -CertificateThumbprint $thumb -TimestampUrl $tsa -TestInstall -Output dist/signed
+if ($LASTEXITCODE) { throw 'Signing or packaging failed' }
+```
+
+Pass the same optional `-PresentMon` file as in the tested build. The thumbprint identifies the certificate in the store. The signature digest and timestamp digest are SHA-256. The script signs Obsidiana before creating the ZIP, then uses the [Inno signing hook](https://jrsoftware.org/ishelp/topic_setup_signtool.htm) for Setup and its uninstaller. It verifies the app and Setup before exporting files. The fixture installer stays unsigned. `-Offline` affects Cargo only. Signing still needs timestamping and Windows may consult revocation services. Failed signing requires a new build. Never distribute partially assembled files.
+
+After building, run the [package identity check](../docs/ai/VALIDATION.md#check-the-packaged-updater) against the final files. Independently inspect the installed app and uninstaller on a disposable system. The first signed installation and any certificate change require a manual transition. Keep the prior copy and profile backup until tested.
 
 ## Packaging decision
 
