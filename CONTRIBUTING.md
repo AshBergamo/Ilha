@@ -2,6 +2,8 @@
 
 Use **English** for commits, pull requests, code comments, the main README and primary documentation. Keep [Brazilian Portuguese](README.pt-BR.md) in sync when user instructions change. Translations and user-facing strings may be localized. Code may be written by people or with any AI tool. Disclose your method and retain the original authorship statement. Only contribute work you can distribute under this project's license.
 
+Write commit subjects that explain what changed and where. A verb and a specific behavior make the history easy to scan. A version or issue number can add context, but it must never stand alone. For example, use `Fix missing battery alerts after a device reconnects` instead of `0.23.1` or `#42`.
+
 1. Branch from the current default branch. Define the user problem, reproduce it on controlled input and identify the smallest affected module in [the map](docs/ai/PROJECT_MAP.md).
 2. Review the [rules](docs/ai/RULES.md), classify your **highest** change risk and follow the [test ladder](docs/ai/VALIDATION.md).
 3. Review the diff yourself. Ask an independent AI session to [review](docs/ai/REVIEW.md) the actual revision. Include concise findings and fixes in the [PR template](.github/pull_request_template.md). Never send private data or proprietary code to an unapproved service.

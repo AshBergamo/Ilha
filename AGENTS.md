@@ -1,6 +1,6 @@
 # Obsidiana · guide for a fresh session
 
-Use English for commit subjects, commit bodies, the primary README, PRs and developer documentation. Keep the Portuguese README as a translation.
+Use English for commit subjects, commit bodies, the primary README, PRs and developer documentation. Keep the Portuguese README as a translation. Each commit subject must describe what changed and where. A version or issue number may add context, but never use it as the whole subject.
 
 Windows x64, native Rust. You can work from this checkout alone. No private notes, accounts or previous chats are prerequisites.
 
