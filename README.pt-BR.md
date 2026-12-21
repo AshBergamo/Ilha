@@ -14,9 +14,9 @@ Uma ilha no topo do Windows para controlar áudio e mídia, consultar baterias e
 
 ## Testar a Beta para Windows x64
 
-**A 0.23.0-beta.1 é uma candidata.** O alvo é Windows 10 a partir da compilação 17763 e Windows 11 x64. Veja as configurações verificadas na [matriz de testes](docs/validation.md). Rust, conta do Codex e monitor de hardware são dispensáveis para usar a Ilha.
+**A [Obsidiana v0.23.0-beta.1](https://github.com/AshBergamo/Ilha/releases/tag/v0.23.0-beta.1) é uma versão de testes.** O alvo é Windows 10 a partir da compilação 17763 e Windows 11 x64. Veja as configurações verificadas na [matriz de testes](docs/validation.md). Rust, conta do Codex e monitor de hardware são dispensáveis para usar a Ilha.
 
-1. Use o pacote fornecido pelo mantenedor ou, após a publicação, consulte o [GitHub Releases](https://github.com/AshBergamo/Ilha/releases). Compare o SHA-256 com a lista de uma origem confiável. As cópias locais de teste estão sem assinatura digital. Mantenha as proteções do Windows e do antivírus ativas.
+1. Abra o [GitHub Releases](https://github.com/AshBergamo/Ilha/releases) com uma conta que tenha acesso ao repositório. Em **Assets**, escolha o instalador ou o ZIP portátil e confira o SHA-256 com uma cópia confiável da lista de verificação. Esta Beta está sem assinatura digital. Mantenha as proteções do Windows e do antivírus ativas.
 2. Encerre a versão anterior pela bandeja. Execute `Obsidiana-0.23.0-beta.1-x64-Setup.exe` como usuário comum. Iniciar com o Windows é opcional. Para a versão portátil, extraia **todo o ZIP** numa pasta nova e abra `Obsidiana.exe`.
 3. Passe o ponteiro pelo topo central. **Ctrl + Alt + I** chama a Ilha quando o Windows permite. Se o atalho já estiver ocupado, confira a tecla atribuída na bandeja. J e K são alternativas. Tela cheia exclusiva ou cursor preso podem limitar o acesso.
 4. Abra **Sistema → Ajustes** ou use o menu da bandeja se tiver ocultado Sistema. Entre em **Abas visíveis** ou **Preferências e atividades**. O idioma acompanha o Windows e pode ser alterado para português ou inglês.

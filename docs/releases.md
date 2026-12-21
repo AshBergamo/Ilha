@@ -8,6 +8,14 @@ The owner and authorized maintainers have equal authority to approve a third-par
 - **Stable** Only the owner can approve and publish `vX.Y.Z` as stable. A merge is never a release.
 - Use English for documentation, reviews, release notes and commits. Keep the Portuguese user guide current.
 
+## Where versions belong
+
+Use one [GitHub Release](https://github.com/AshBergamo/Ilha/releases) per distributed version. Commit subjects explain what changed and where. Keep local builds and binaries out of Git. A version bump, branch push or tag alone does not complete a release.
+
+- Match the version in Cargo.toml, Cargo.lock, the package names, the tag and the release title. Prefix the tag with `v`. Include the version and a short description in the English title.
+- Point the tag at the exact tested source commit, even if documentation has since advanced. Never move a published tag or replace its files. Ship corrections under a new version.
+- In the English release notes, include changes, installation and recovery instructions, signing status, test evidence and known limitations. Keep the existing repository visibility.
+
 ## Repository controls
 
 The Windows workflow runs with read-only repository access. It neither requests publishing secrets nor creates releases. Reviews must inspect changes to the workflow and to tests themselves. Never use `pull_request_target` to execute a contribution. A checkbox cannot verify review independence.
@@ -19,9 +27,15 @@ Before inviting contributors, configure [GitHub rulesets](https://docs.github.co
 1. Verify the proposed commit, read its independent review, repeat the [maintenance trials](ai/TRIALS.md) when due and record hardware gaps in the [validation matrix](validation.md).
 2. Build a clean Windows checkout using [the packaging instructions](../installer/README.md). Check the license list and optional PresentMon digest. Verify that no developer paths, profile files, raw personal data or local signing material enter the artifacts.
 3. Run install, update, repair, sign-in, removal and rollback on disposable accounts. Include users without Codex or monitoring tools. Verify that connectors can be removed before changing directories. Save a private profile backup.
-4. Public signing is a separate release step. A release process must sign the inner application **before** packaging and then sign Setup with the same trusted certificate. Verify both, timestamp the signatures and regenerate checksums after all signing. Plan certificate renewal as an explicit manual transition. Never put a key or a certificate password in this checkout.
-5. Archive the exact corresponding source including Cargo.lock, build scripts and notices, for example `git archive --format=zip --prefix=Obsidiana/ -o ../Obsidiana-source.zip HEAD`. Distribute that archive alongside the exact binaries and their checksums. Verify downloads against an independently trusted digest.
-6. A human with the required role publishes on [Releases](https://github.com/AshBergamo/Ilha/releases) after review. For stable, resolve the [platform gates](validation.md), verify both channels against the signed feed and record any remaining unsupported configurations. Keep the previous installer for recovery.
+4. For public distribution, sign the application **before** packaging and then sign Setup with the same trusted certificate. Verify both, timestamp the signatures and regenerate checksums after all signing. Plan certificate renewal as an explicit manual transition. Never put a key or a certificate password in this checkout. An approved private test build may be unsigned. Disclose this in the release notes and explain that in-app installation is unavailable.
+5. Archive the exact corresponding source including Cargo.lock, build scripts and notices. In the following example, replace `TESTED_COMMIT_SHA` with the full commit ID from the verified build record and `VERSION` with the Cargo version without its leading `v`. Use a fresh output path. Verify the downloaded archive against an independently trusted digest.
+
+   ```powershell
+   git archive --format=zip --prefix=Obsidiana-VERSION/ -o ../Obsidiana-VERSION-Source.zip TESTED_COMMIT_SHA
+   ```
+6. Prepare a draft on GitHub with the correct channel. Attach the x64 installer, portable ZIP, corresponding source ZIP and SHA-256 manifest. Check the four names, sizes and GitHub digests against the reviewed local files. Leave the release in draft if anything is missing or differs.
+7. A human with the required role publishes after review. Mark betas as prereleases and keep them out of the stable channel. For stable, resolve the [platform gates](validation.md), verify both channels against the signed feed and record any remaining unsupported configurations. Keep the previous installer for recovery.
+8. Verify the published tag resolves to the tested commit, confirm the prerelease flag and compare all four downloads with the originals. Link the verified release from [the changelog](../CHANGELOG.md) and update both READMEs when the recommended download changes.
 
 ## What the app accepts
 

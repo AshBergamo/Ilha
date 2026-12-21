@@ -1,8 +1,8 @@
 # Changelog
 
-## 0.23.0-beta.1 · candidate
+## [v0.23.0-beta.1](https://github.com/AshBergamo/Ilha/releases/tag/v0.23.0-beta.1) · 2026-12-21 · prerelease
 
-First distributable source tree based on the 0.22.1 application. This entry records a local candidate. No public or stable release is implied.
+First Windows x64 prerelease based on the 0.22.1 application. The release includes the unsigned installer, portable package, corresponding source archive and SHA-256 manifest.
 
 - Add a standard-user Windows x64 installer, a portable package, explicit file manifest, checksum generation and a repair/removal fixture.
 - Detect the Codex desktop package, offer per-tab visibility and preserve custom order. Surface optional connectors in Settings with local setup guides.

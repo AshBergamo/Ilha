@@ -2,6 +2,8 @@
 
 Use English for commit subjects, commit bodies, the primary README, PRs and developer documentation. Keep the Portuguese README as a translation. Each commit subject must describe what changed and where. A version or issue number may add context, but never use it as the whole subject.
 
+**Distribution** Every version shared for testing or general use needs a GitHub Release. Put the version in the tag and release title. Tag the exact tested build commit. Follow the [release checklist](docs/releases.md) for approval, assets and verification. Mark betas as prereleases. Only the owner publishes stable versions.
+
 Windows x64, native Rust. You can work from this checkout alone. No private notes, accounts or previous chats are prerequisites.
 
 1. Read the single relevant row of [the map](docs/ai/PROJECT_MAP.md) and its linked module. Read [DESIGN](DESIGN.md) for UI changes.
