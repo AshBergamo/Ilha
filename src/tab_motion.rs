@@ -6,7 +6,7 @@ use crate::{
 
 pub const CENTERS: [f32; Tab::ALL.len()] = [136.0, 174.0, 212.0, 250.0, 288.0, 326.0, 364.0];
 const HALF_WIDTH: f32 = 17.;
-pub const TRAVEL: f32 = 0.185;
+pub const TRAVEL: f32 = 0.160;
 pub const INTERACTIVE: f32 = 0.5;
 const LOW: f32 = 0.33;
 
@@ -82,7 +82,8 @@ impl TabMotion {
         let v = self.center.speed();
         let mut duration = 0.100 + (TRAVEL - 0.100) * (d.abs() / 38.).min(1.);
         if v * d > 0. {
-            duration = duration.min((3. * d / v).max(0.100));
+            // Allow a short braking distance on a fast, same-direction redirect.
+            duration = duration.min((3. * d / v).max(0.070));
         }
         self.center.redirect(to, duration);
         self.elapsed = 0.;
@@ -278,7 +279,8 @@ mod tests {
             m.redirect(0., to, Tab::ALL, size.1);
             for ms in 1..=93 {
                 m.advance(0.001);
-                let h = crate::app::tab_resize_pose(size, to, ms as f32 / 175.).1;
+                let progress = ms as f32 / TAB_RESIZE.as_millis() as f32;
+                let h = crate::app::tab_resize_pose(size, to, progress).1;
                 assert!(h >= body_height(m.page().slot));
             }
             assert_eq!(m.page().slot, to);
@@ -288,12 +290,15 @@ mod tests {
 
     #[test]
     fn resize_needs_no_extra_paints_except_input_and_completion() {
-        let mut m = TabMotion::new(Tab::Home);
-        m.select(Tab::System);
-        for i in 1..=12 {
-            let dt = 1. / 60.;
-            assert_eq!(m.crosses_milestone(dt), matches!(i, 6 | 12));
-            m.advance(dt);
+        for (hz, input, finish) in [(30., 3, 5), (60., 5, 10), (120., 10, 20)] {
+            let mut m = TabMotion::new(Tab::Home);
+            m.select(Tab::System);
+            let dt = 1. / hz;
+            for i in 1..=finish {
+                assert_eq!(m.crosses_milestone(dt), i == input || i == finish);
+                m.advance(dt);
+            }
+            assert!(!m.moving());
         }
     }
 

@@ -244,6 +244,12 @@ impl App {
             menu.first_app = self.catalog.recent.clone();
         }
         self.submenu = Some(menu);
+        if kind == Action::Mixer && self.needs_sessions() {
+            self.sessions_requested = true;
+            if !self.sessions.connected() {
+                self.connect_sessions();
+            }
+        }
         self.refresh_clock();
         self.menu_started = Some((Instant::now(), 0.0));
         if kind == Action::Bluetooth {
@@ -1317,8 +1323,10 @@ impl App {
                                 self.liquid[0] = Liquid::at(self.volume.level);
                                 self.liquid[1] = Liquid::at(self.mic.level);
                                 self.mute_swap = [None; 3];
-                                self.sessions.connect(audio, self.hwnd);
-                                self.refresh_session_target();
+                                if self.sessions_requested {
+                                    self.sessions.connect(audio, self.hwnd);
+                                    self.refresh_session_target();
+                                }
                                 self.rebuild_submenu(true);
                             } else {
                                 self.open_settings(kind);

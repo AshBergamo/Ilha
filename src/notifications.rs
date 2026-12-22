@@ -104,6 +104,8 @@ pub const PERMISSION: u32 = 0x8012;
 // Delay after a completed scan, only if Windows cannot deliver events.
 // No catch-up loop or concurrent requests when the collection is slow.
 const POLL: Duration = Duration::from_millis(750);
+const QUIET_POLL: Duration = Duration::from_millis(1250);
+const BURST: Duration = Duration::from_secs(10);
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Options {
@@ -792,13 +794,23 @@ pub enum Status {
 }
 
 impl Status {
+    fn interval(self, cost: Duration, recent: bool) -> Duration {
+        match self {
+            Self::Events => Duration::from_secs(30),
+            Self::Failed => Duration::from_secs(15),
+            // Back off only on costly Windows snapshots during quiet periods.
+            Self::Poll if !recent && cost >= Duration::from_millis(40) => QUIET_POLL,
+            _ => POLL,
+        }
+    }
+
     pub fn label(self) -> &'static str {
         match self {
             Self::Off => tr("Desativadas"),
             Self::Paused => tr("Pausadas · silêncio em tela cheia"),
             Self::Starting => tr("Conectando ao Windows…"),
             Self::Events => tr("Ativas por eventos"),
-            Self::Poll => tr("Ativas · consulta a cada 750 ms"),
+            Self::Poll => tr("Ativas · pausas de 750–1250 ms"),
             Self::Denied => tr("Sem permissão do Windows"),
             Self::Failed => tr("Leitura indisponível"),
         }
@@ -899,6 +911,7 @@ fn observe(
     let listener = Listener::Current()?;
     let mut state = Scan::default();
     let mut prior = Status::Starting;
+    let mut fast_until = Instant::now();
     if listener.GetAccessStatus()? != Access::Allowed {
         publish(Update::State(Status::Denied));
         return Ok(());
@@ -914,6 +927,7 @@ fn observe(
         }))
         .ok();
     loop {
+        let started = Instant::now();
         let mut alerts = Vec::new();
         let status = match listener.GetAccessStatus() {
             Ok(Access::Allowed) => match scan(&listener, &mut state, &filters) {
@@ -937,14 +951,14 @@ fn observe(
         if status == Status::Denied {
             break;
         }
+        let now = Instant::now();
         for update in alerts {
+            if matches!(update, Update::New(_)) {
+                fast_until = now + BURST;
+            }
             publish(update);
         }
-        let interval = match status {
-            Status::Events => Duration::from_secs(30),
-            Status::Failed => Duration::from_secs(15),
-            _ => POLL,
-        };
+        let interval = status.interval(now.duration_since(started), now < fast_until);
         match commands.recv_timeout(interval) {
             Ok(true) | Err(mpsc::RecvTimeoutError::Disconnected) => break,
             Ok(false) => {
@@ -1058,10 +1072,28 @@ mod tests {
     }
 
     #[test]
+    fn only_expensive_quiet_polls_back_off() {
+        let slow = Duration::from_millis(80);
+        assert_eq!(
+            Status::Poll.interval(Duration::from_millis(15), false),
+            POLL
+        );
+        assert_eq!(Status::Poll.interval(slow, false), QUIET_POLL);
+        assert_eq!(Status::Poll.interval(slow, true), POLL);
+        assert_eq!(
+            Status::Events.interval(slow, false),
+            Duration::from_secs(30)
+        );
+        assert_eq!(Status::Failed.interval(slow, true), Duration::from_secs(15));
+    }
+
+    #[test]
     fn displayed_poll_interval_matches_the_listener() {
-        assert!(Status::Poll
-            .label()
-            .ends_with(&format!("{} ms", POLL.as_millis())));
+        assert!(Status::Poll.label().ends_with(&format!(
+            "{}–{} ms",
+            POLL.as_millis(),
+            QUIET_POLL.as_millis()
+        )));
         assert!(!Status::Events.label().contains("ms"));
     }
 
