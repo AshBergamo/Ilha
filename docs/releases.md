@@ -27,7 +27,7 @@ Before inviting contributors, configure [GitHub rulesets](https://docs.github.co
 
 For a stable release, merge the reviewed changes first. Fetch `origin/main`, fast-forward a clean local `main` and verify that `HEAD` equals `origin/main`. Record the full commit ID and confirm that Windows CI passed on that exact commit. Run the checks and build the installer, portable ZIP, source archive and checksums from this checkout. Do not reuse PR artifacts even when the source trees match.
 
-Before publishing, fetch again and verify that `main` still points to the recorded commit. Select `main` as the target for a new stable tag. If the branch has advanced, keep the release in draft and repeat the checks and packaging on the new tip. If the tag already exists, verify its commit and stop on any mismatch.
+For stable publication, fetch again and compare `origin/main` with the recorded commit ID. If it has advanced, keep the release in draft and repeat the checks and packaging on the new tip. After owner approval, create any new stable tag at the full recorded `main` commit ID. Select that tag in the release form. Before publishing, verify that both the remote tag and `origin/main` resolve to the recorded commit. Stop on any mismatch and leave existing tags untouched.
 
 1. Verify the proposed commit, read its independent review, repeat the [maintenance trials](ai/TRIALS.md) when due and record hardware gaps in the [validation matrix](validation.md).
 2. Build a clean Windows checkout using [the packaging instructions](../installer/README.md). Check the license list and optional PresentMon digest. Verify that no developer paths, profile files, raw personal data or local signing material enter the artifacts.
