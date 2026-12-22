@@ -1645,6 +1645,8 @@ impl App {
                 self.clear_submenu();
             }
             if target == View::Panel {
+                // Retry a failed compact meter on open, never on every frame.
+                self.sessions_requested &= self.sessions.connected();
                 self.tab
                     .open(self.music.playing && self.layout().contains(Tab::Music));
                 if let Some(tab) = initial_tab {
@@ -2151,12 +2153,17 @@ impl App {
         }
     }
 
-    unsafe fn close_later(&mut self) {
-        if self.submenu.is_some() {
-            return;
+    unsafe fn close_later(&mut self) -> Result<()> {
+        if self.submenu.is_none() {
+            let deadline = Instant::now() + Duration::from_millis(LEAVE_MS as u64);
+            self.leave =
+                (SetTimer(Some(self.hwnd), TIMER_LEAVE, LEAVE_MS, None) != 0).then_some(deadline);
+            if self.leave.is_none() && self.dragging.is_none() && !self.contains_pointer() {
+                self.state.interaction = false;
+                self.reconcile(false)?;
+            }
         }
-        self.leave = Some(Instant::now() + Duration::from_millis(LEAVE_MS as u64));
-        SetTimer(Some(self.hwnd), TIMER_LEAVE, LEAVE_MS, None);
+        Ok(())
     }
 
     unsafe fn timer(&mut self, id: usize) -> Result<()> {
@@ -2239,6 +2246,10 @@ impl App {
                 if self.target != View::Hidden {
                     self.dirty();
                 }
+            }
+            TIMER_DATE => {
+                // A session or tab switch can cancel the last motion between ticks.
+                let _ = KillTimer(Some(self.hwnd), TIMER_DATE);
             }
             TIMER_TABS => {
                 // The shell already paints each resize tick, including tab movement.
@@ -2338,7 +2349,7 @@ impl App {
                     } else {
                         self.end_drag();
                         if self.state.interaction && !self.contains_pointer() {
-                            self.close_later();
+                            self.close_later()?;
                         }
                     }
                 }
@@ -2395,7 +2406,7 @@ impl App {
                         if self.contains_pointer() {
                             self.track();
                         } else if self.leave.is_none() {
-                            self.close_later();
+                            self.close_later()?;
                         }
                     }
                 }
@@ -2447,18 +2458,15 @@ impl App {
                 };
                 if let Some(remaining) = at.checked_duration_since(Instant::now()) {
                     // A queued tick may belong to the previous leave.
-                    SetTimer(
-                        Some(self.hwnd),
-                        TIMER_LEAVE,
-                        remaining.as_millis() as u32 + 1,
-                        None,
-                    );
-                    return Ok(());
+                    let ms = remaining.as_millis() as u32 + 1;
+                    if SetTimer(Some(self.hwnd), TIMER_LEAVE, ms, None) != 0 {
+                        return Ok(());
+                    }
                 }
                 self.leave = None;
                 if self.submenu.is_none() && !self.contains_pointer() {
                     if self.dragging.is_some() && GetAsyncKeyState(VK_LBUTTON.0 as i32) < 0 {
-                        self.close_later();
+                        self.close_later()?;
                     } else {
                         self.end_drag();
                         self.state.interaction = false;
@@ -2929,7 +2937,7 @@ impl App {
                 }
                 self.dirty();
                 if self.state.interaction {
-                    self.close_later();
+                    self.close_later()?;
                 }
             }
             WM_LBUTTONDOWN if self.target == View::Compact => {
@@ -3000,7 +3008,7 @@ impl App {
                 {
                     self.end_drag();
                     if !self.contains_pointer() {
-                        self.close_later();
+                        self.close_later()?;
                     }
                 }
             }
@@ -3506,8 +3514,10 @@ impl App {
                 }
             }
             system::BLUETOOTH_LIST => self.bluetooth_ready(),
-            CONNECT_SESSIONS => {
-                if self.sessions_requested && self.needs_sessions() && !self.sessions.connected() {
+            CONNECT_SESSIONS if self.sessions_requested && !self.sessions.connected() => {
+                // Demand can disappear and return before the next paint.
+                self.sessions_requested = self.needs_sessions();
+                if self.sessions_requested {
                     self.connect_sessions();
                     self.dirty();
                 }
@@ -4096,7 +4106,7 @@ unsafe fn verify_integration() -> Result<()> {
         check!(!app.sessions_requested && !app.sessions.connected());
         app.handle(CONNECT_SESSIONS, WPARAM(0), LPARAM(0))?;
         check!(!app.sessions.connected());
-        app.close_later();
+        app.close_later()?;
         let deadline = app.leave;
         app.timer(TIMER_LEAVE)?;
         check!(app.leave.is_some() && app.leave == deadline);
@@ -4451,9 +4461,11 @@ unsafe fn verify_integration() -> Result<()> {
         }
         app.paint()?;
         app.repaint_posted = false;
+        check!(SetTimer(Some(hwnd), TIMER_DATE, USER_TIMER_MINIMUM, None) != 0);
         for id in [TIMER_ANIM, TIMER_DATE, TIMER_TABS, TIMER_LIQUID] {
             app.timer(id)?;
         }
+        check!(KillTimer(Some(hwnd), TIMER_DATE).is_err());
         check!(
             !app.repaint_posted
                 && app.animation.is_none()
@@ -4501,11 +4513,36 @@ unsafe fn verify_integration() -> Result<()> {
         check!(app.sessions_requested == app.audio.is_some() && !app.sessions.connected());
         app.music.competing_source = true;
         app.handle(CONNECT_SESSIONS, WPARAM(0), LPARAM(0))?;
-        app.paint()?;
         check!(!app.sessions_requested && !app.sessions.connected());
         app.music.competing_source = false;
         app.paint()?;
         check!(app.sessions_requested == app.audio.is_some());
+        if app.audio.is_some() {
+            app.animate_controls = true;
+            app.state.pinned = false;
+            app.state.interaction = false;
+            app.reconcile(false)?;
+            check!(app.target == View::Compact && app.sessions_requested);
+            let mut msg = MSG::default();
+            let pending = |msg: &mut MSG| {
+                PeekMessageW(
+                    msg,
+                    Some(hwnd),
+                    CONNECT_SESSIONS,
+                    CONNECT_SESSIONS,
+                    PM_REMOVE,
+                )
+                .as_bool()
+            };
+            // Simulate a failed enumeration by consuming the request without a manager.
+            while pending(&mut msg) {}
+            app.paint()?;
+            check!(!pending(&mut msg));
+            app.state.pinned = true;
+            app.reconcile(false)?;
+            check!(app.tab.current == Tab::Music && pending(&mut msg));
+            app.animate_controls = false;
+        }
         app.accessible.verify_panel(Tab::ALL.len() + 3)?;
         check!(app.panel_hit(300.0, 99.0) == Some(Action::Seek));
         app.music.seek = false;
