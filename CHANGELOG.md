@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.0 · Unreleased
+
+- Use the Onyx icon in the app, notification area, Updates, Diagnostics and Setup. Include 15 sizes for the tray and Explorer.
+- Distinguish an inaccessible update feed from an empty stable channel. Retry failed checks after an hour and avoid repeated notifications for the same offer.
+- Prepare unsigned Windows x64 packages. Windows may show an unknown publisher warning. Updates link to GitHub for manual installation. See the [installation guide](installer/README.md).
+- Order betas, release candidates and stable versions consistently in Windows and the update checker. Keep in-app installation restricted to verified, same-certificate upgrades with separate download and launch confirmations.
+
 ## [v0.23.0-beta.1](https://github.com/AshBergamo/Ilha/releases/tag/v0.23.0-beta.1) · 2026-12-21 · prerelease
 
 First Windows x64 prerelease based on the 0.22.1 application. The release includes the unsigned installer, portable package, corresponding source archive and SHA-256 manifest.

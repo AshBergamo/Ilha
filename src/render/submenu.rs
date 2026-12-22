@@ -2,10 +2,39 @@ use super::*;
 use crate::i18n::tr;
 use crate::submenu::{self, DeviceIcon, Hit, Menu, Target};
 use std::collections::HashMap;
-use windows::Win32::UI::WindowsAndMessaging::HICON;
+use windows::Win32::UI::WindowsAndMessaging::{DestroyIcon, HICON};
 
 #[derive(Default)]
-pub(super) struct Icons(HashMap<(String, String), (HICON, Option<ID2D1Bitmap>)>);
+pub(super) struct Icons {
+    sessions: HashMap<(String, String), (HICON, Option<ID2D1Bitmap>)>,
+    onyx: OnceCell<Option<ID2D1Bitmap>>,
+}
+
+fn icon_bitmap(
+    factory: &mut Option<IWICImagingFactory>,
+    target: &ID2D1RenderTarget,
+    icon: HICON,
+) -> Option<ID2D1Bitmap> {
+    unsafe {
+        if factory.is_none() {
+            *factory = CoCreateInstance(&CLSID_WICImagingFactory, None, CLSCTX_INPROC_SERVER).ok();
+        }
+        let factory = factory.as_ref()?;
+        let source = factory.CreateBitmapFromHICON(icon).ok()?;
+        let converter = factory.CreateFormatConverter().ok()?;
+        converter
+            .Initialize(
+                &source,
+                &GUID_WICPixelFormat32bppPBGRA,
+                WICBitmapDitherTypeNone,
+                None,
+                0.0,
+                WICBitmapPaletteTypeCustom,
+            )
+            .ok()?;
+        target.CreateBitmapFromWicBitmap(&converter, None).ok()
+    }
+}
 
 fn row_widths(kind: Action, target: &Target) -> (f32, f32) {
     match (kind, target) {
@@ -22,7 +51,7 @@ fn row_widths(kind: Action, target: &Target) -> (f32, f32) {
 
 impl Icons {
     pub(super) fn clear(&mut self) {
-        self.0.clear();
+        self.sessions.clear();
     }
 
     fn prepare(&mut self, menu: &Menu, target: &ID2D1RenderTarget) {
@@ -33,37 +62,16 @@ impl Icons {
                 None
             }
         });
-        self.0.retain(|key, (icon, _)| {
+        self.sessions.retain(|key, (icon, _)| {
             sessions
                 .clone()
                 .any(|(id, current)| id == key && current == *icon)
         });
         let mut factory = None;
         for (id, icon) in sessions.filter(|(_, icon)| !icon.is_invalid()) {
-            self.0.entry(id.clone()).or_insert_with(|| {
-                let bitmap = (|| unsafe {
-                    let factory: &IWICImagingFactory = factory
-                        .get_or_insert_with(|| {
-                            CoCreateInstance(&CLSID_WICImagingFactory, None, CLSCTX_INPROC_SERVER)
-                                .ok()
-                        })
-                        .as_ref()?;
-                    let source = factory.CreateBitmapFromHICON(icon).ok()?;
-                    let converter = factory.CreateFormatConverter().ok()?;
-                    converter
-                        .Initialize(
-                            &source,
-                            &GUID_WICPixelFormat32bppPBGRA,
-                            WICBitmapDitherTypeNone,
-                            None,
-                            0.0,
-                            WICBitmapPaletteTypeCustom,
-                        )
-                        .ok()?;
-                    target.CreateBitmapFromWicBitmap(&converter, None).ok()
-                })();
-                (icon, bitmap)
-            });
+            self.sessions
+                .entry(id.clone())
+                .or_insert_with(|| (icon, icon_bitmap(&mut factory, target, icon)));
         }
     }
 }
@@ -630,8 +638,30 @@ impl Renderer {
             if !matches!(row.target, Target::Info) {
                 self.menu_background(area, state, selected);
             }
-            if let Target::Session(id) = &row.target {
-                if let Some((_, Some(bitmap))) = self.menu_icons.0.get(id) {
+            let version_row = i == 0
+                && row.target == Target::Info
+                && matches!(menu.kind, Action::Updates | Action::Support);
+            if version_row || mixer {
+                let bitmap = if let Target::Session(id) = &row.target {
+                    self.menu_icons
+                        .sessions
+                        .get(id)
+                        .and_then(|(_, b)| b.as_ref())
+                } else {
+                    self.menu_icons
+                        .onyx
+                        .get_or_init(|| {
+                            let icon =
+                                crate::app::icon::load((20. * self.scale).round() as i32).ok()?;
+                            let bitmap = icon_bitmap(&mut None, &self.target, icon);
+                            unsafe {
+                                let _ = DestroyIcon(icon);
+                            }
+                            bitmap
+                        })
+                        .as_ref()
+                };
+                if let Some(bitmap) = bitmap {
                     unsafe {
                         self.target.DrawBitmap(
                             bitmap,
@@ -641,6 +671,8 @@ impl Renderer {
                             None,
                         );
                     }
+                } else if version_row {
+                    self.dot(39., cy, 2.5, MUTED, 0.85);
                 } else if row.label == tr("Sons do sistema") {
                     self.speaker_level(39.0, cy, 0., ink, 1.);
                 } else {
@@ -669,8 +701,18 @@ impl Renderer {
                 }
                 match row.target {
                     Target::Page(Action::Activities) => self.bell_icon(39., cy, icon_ink),
-                    Target::Page(Action::Updates) | Target::Choice(431..=433) => {
+                    Target::Page(Action::Updates) | Target::Choice(432) => {
                         self.download_icon(39., cy)
+                    }
+                    Target::Choice(431) => {
+                        self.arc((39., cy), 6., -0.8, 4.7, BLUE, 1.);
+                        self.round_line((39., cy - 9.), (42., cy - 6.), BLUE, 1.6);
+                        self.round_line((42., cy - 6.), (39., cy - 3.), BLUE, 1.6);
+                    }
+                    Target::Choice(433) => {
+                        self.round_line((33., cy + 6.), (45., cy - 6.), BLUE, 1.8);
+                        self.round_line((36., cy - 6.), (45., cy - 6.), BLUE, 1.8);
+                        self.round_line((45., cy - 6.), (45., cy + 3.), BLUE, 1.8);
                     }
                     Target::Page(Action::Support) | Target::Choice(434) => {
                         self.pulse_icon(39., cy, icon_ink)

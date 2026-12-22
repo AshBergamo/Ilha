@@ -3,11 +3,15 @@ use crate::i18n::tr;
 use std::{
     ffi::c_void,
     ptr,
+    sync::Weak,
     time::{Duration, Instant},
 };
 use windows::{
     core::{w, Error, Result, HSTRING, PCWSTR},
-    Win32::{Foundation::E_FAIL, Networking::WinHttp::*},
+    Win32::{
+        Foundation::{E_FAIL, HTTP_E_STATUS_NOT_FOUND},
+        Networking::WinHttp::*,
+    },
 };
 
 struct Handle(*mut c_void);
@@ -26,7 +30,13 @@ impl Drop for Handle {
     }
 }
 
-fn get(host: PCWSTR, path: &str, limit: usize, allow_asset: bool) -> Result<Vec<u8>> {
+fn get(
+    host: PCWSTR,
+    path: &str,
+    limit: usize,
+    allow_asset: bool,
+    asset_owner: Option<&Weak<()>>,
+) -> Result<Vec<u8>> {
     unsafe {
         let session = Handle::new(WinHttpOpen(
             w!("Obsidiana"),
@@ -61,6 +71,9 @@ fn get(host: PCWSTR, path: &str, limit: usize, allow_asset: bool) -> Result<Vec<
             WINHTTP_OPTION_AUTOLOGON_POLICY,
             Some(&WINHTTP_AUTOLOGON_SECURITY_LEVEL_HIGH.to_ne_bytes()),
         )?;
+        if asset_owner.is_some_and(|owner| owner.strong_count() == 0) {
+            return Err(Error::from(E_FAIL));
+        }
         WinHttpSendRequest(request.0, None, None, 0, 0, 0)?;
         WinHttpReceiveResponse(request.0, ptr::null_mut())?;
         let mut code = 0u32;
@@ -92,7 +105,11 @@ fn get(host: PCWSTR, path: &str, limit: usize, allow_asset: bool) -> Result<Vec<
                 resource,
                 limit,
                 false,
+                asset_owner,
             );
+        }
+        if code == 404 {
+            return Err(Error::from(HTTP_E_STATUS_NOT_FOUND));
         }
         if code != 200 {
             return Err(Error::new(E_FAIL, format!("HTTP {code}")));
@@ -118,7 +135,7 @@ fn get(host: PCWSTR, path: &str, limit: usize, allow_asset: bool) -> Result<Vec<
 }
 
 pub fn text(host: PCWSTR, path: &str, limit: usize) -> Result<HSTRING> {
-    let bytes = get(host, path, limit, false)?;
+    let bytes = get(host, path, limit, false, None)?;
     let text =
         std::str::from_utf8(&bytes).map_err(|_| Error::new(E_FAIL, tr("Resposta inválida")))?;
     Ok(HSTRING::from(text))
@@ -134,8 +151,8 @@ fn asset_path(location: &str) -> Option<&str> {
             .all(|c| c.is_ascii_graphic() && !matches!(c, b'#' | b'\\')))
     .then_some(path)
 }
-pub fn asset(path: &str, limit: usize) -> Result<Vec<u8>> {
-    get(w!("github.com"), path, limit, true)
+pub fn asset(path: &str, limit: usize, owner: &Weak<()>) -> Result<Vec<u8>> {
+    get(w!("github.com"), path, limit, true, Some(owner))
 }
 
 #[cfg(test)]

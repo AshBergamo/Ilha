@@ -54,8 +54,10 @@ impl App {
             Status::Idle => self.channel_label(),
             Status::Checking => tr("Consultando…"),
             Status::Unavailable => tr("GitHub indisponível"),
+            Status::Inaccessible => tr("Canal inacessível"),
+            Status::NoRelease => tr("Sem versão neste canal"),
             Status::Current => tr("Em dia neste canal"),
-            Status::Found(_) => tr("Nova versão"),
+            Status::Found(_) | Status::Manual(_) => tr("Nova versão"),
             Status::Blocked(_) => tr("Não verificado"),
             Status::Downloading => tr("Baixando e verificando…"),
             Status::Ready(_) => tr("Pronto para instalar"),
@@ -108,6 +110,11 @@ impl App {
                 tr("Encerrar e instalar"),
                 v.version.clone(),
             )),
+            Status::Manual(version) => rows.push(Row::new(
+                Target::Info,
+                tr("Atualização manual"),
+                version.clone(),
+            )),
             Status::Blocked(_) => rows.push(Row::new(
                 Target::Info,
                 tr("Instalação bloqueada"),
@@ -115,11 +122,15 @@ impl App {
             )),
             _ => {}
         }
-        rows.push(Row::new(
-            Target::Choice(433),
-            tr("Ver versões"),
-            "GitHub Releases",
-        ));
+        let (label, detail) = if matches!(self.updates.status, Status::Manual(_)) {
+            (
+                tr("Ver versão no GitHub"),
+                tr("Cópia portátil ou não verificada"),
+            )
+        } else {
+            (tr("Ver versões"), "GitHub Releases")
+        };
+        rows.push(Row::new(Target::Choice(433), label, detail));
         rows
     }
 
@@ -135,12 +146,15 @@ impl App {
                 None
             }
             432 => match &self.updates.status {
-                Status::Found(o) => Some(Request::Download(o.clone())),
-                Status::Ready(v) => Some(Request::Install(v.version.clone())),
+                Status::Found(o) => Some(Request::Download(self.settings.channel, o.clone())),
+                Status::Ready(v) => {
+                    Some(Request::Install(self.settings.channel, v.version.clone()))
+                }
                 _ => None,
             },
             433 => Some(Request::Open(match &self.updates.status {
-                Status::Blocked(o) | Status::Found(o) => o.page(),
+                Status::Blocked(o) | Status::Found(o) => crate::updates::release_page(&o.version),
+                Status::Manual(v) => crate::updates::release_page(v),
                 _ => "https://github.com/AshBergamo/Ilha/releases".into(),
             })),
             434 => Some(Request::Support(self.report_data())),
@@ -152,16 +166,21 @@ impl App {
         if !self.shell || self.visual_fixture || self.settings.read_only {
             return Ok(());
         }
-        if self.updates.take() {
-            if self
+        let received = self.updates.take();
+        let checking = matches!(self.updates.status, Status::Checking);
+        self.updates
+            .refresh(self.hwnd, self.settings.channel, false);
+        if (received || (!checking && matches!(self.updates.status, Status::Checking)))
+            && self
                 .submenu
                 .as_ref()
                 .is_some_and(|m| matches!(m.kind, Action::Options | Action::Updates))
-            {
-                self.rebuild_submenu(false);
-            }
-            if let Status::Found(o) = &self.updates.status {
-                let title = format!("Obsidiana {}", o.version);
+        {
+            self.rebuild_submenu(false);
+        }
+        if received {
+            if let Some(version) = self.updates.new_announcement() {
+                let title = format!("Obsidiana {version}");
                 self.enqueue(Alert::local(
                     Local::Update,
                     &title,
@@ -169,8 +188,6 @@ impl App {
                 ))?;
             }
         }
-        self.updates
-            .refresh(self.hwnd, self.settings.channel, false);
         Ok(())
     }
 }
@@ -179,19 +196,19 @@ pub(super) enum Request {
     Open(String),
     Settings(&'static str),
     Guide(std::path::PathBuf),
-    Download(crate::updates::Offer),
-    Install(String),
+    Download(Channel, crate::updates::Offer),
+    Install(Channel, String),
     Support([(&'static str, String); 4]),
 }
 impl Request {
     fn question(&self) -> Option<String> {
         match self {
             Self::Open(_) | Self::Guide(_) | Self::Settings(_) => None,
-            Self::Download(o) => {
+            Self::Download(_, o) => {
                 let prompt = tr("Baixar o instalador e verificar a assinatura? Você decidirá depois se quer instalar.");
                 Some(format!("Obsidiana {}\n\n{prompt}", o.version))
             }
-            Self::Install(version) => {
+            Self::Install(_, version) => {
                 let prompt = tr("Abrir o instalador verificado e encerrar a Ilha? Os avisos da sessão serão perdidos.");
                 Some(format!("Obsidiana {version}\n\n{prompt}"))
             }
@@ -257,8 +274,8 @@ unsafe fn dispatch_with(hwnd: HWND, confirm: impl FnOnce(&str) -> bool) -> Resul
                     return Ok(());
                 };
                 match (task, &mut app.updates.status) {
-                    (Request::Download(expected), Status::Found(current))
-                        if expected == *current =>
+                    (Request::Download(channel, expected), Status::Found(current))
+                        if app.settings.channel == channel && expected == *current =>
                     {
                         app.updates
                             .download(hwnd, Settings::path().with_file_name("updates"));
@@ -270,8 +287,8 @@ unsafe fn dispatch_with(hwnd: HWND, confirm: impl FnOnce(&str) -> bool) -> Resul
                             app.rebuild_submenu(false);
                         }
                     }
-                    (Request::Install(version), Status::Ready(verified))
-                        if verified.version == version =>
+                    (Request::Install(channel, version), Status::Ready(verified))
+                        if app.settings.channel == channel && verified.version == version =>
                     {
                         verified.launch()?;
                         PostMessageW(Some(hwnd), WM_CLOSE, WPARAM(0), LPARAM(0))?;
@@ -313,6 +330,13 @@ mod tests {
                 matches!(app.request.take(), Some(Request::Guide(path)) if path.ends_with("integracoes/codex.html"))
             );
             assert!(app.open_guide(415).is_err());
+            app.updates.status = Status::Manual("1.0.1".into());
+            let rows = app.update_rows();
+            assert_eq!(rows.len(), 5);
+            assert!(rows[3].target == Target::Info);
+            assert!(rows[4].target == Target::Choice(433));
+            assert!(rows.iter().all(|row| row.target != Target::Choice(432)));
+            app.updates.status = Status::Idle;
             app.settings.read_only = true;
             assert!(app
                 .update_rows()

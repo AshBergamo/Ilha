@@ -2,6 +2,10 @@
   #error Pass the verified staging directory from scripts/package.ps1
 #endif
 [Setup]
+#ifdef SignObsidiana
+SignTool=ObsidianaPublisher
+SignedUninstaller=yes
+#endif
 AppName=Obsidiana
 AppVersion={#Version}
 AppVerName=Obsidiana {#Version}
@@ -24,6 +28,9 @@ Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
 SetupIconFile={#Icon}
+WizardImageFile={#WizardDir}\welcome.bmp
+WizardSmallImageFile={#WizardDir}\header.bmp
+WizardImageAlphaFormat=defined
 UninstallDisplayIcon={app}\Obsidiana.exe
 CloseApplications=no
 RestartApplications=no

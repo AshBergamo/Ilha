@@ -4,12 +4,24 @@ param(
     [string]$PresentMon,
     [string]$Compiler = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe",
     [string]$Output,
+    [ValidatePattern('\A[a-fA-F0-9]{40}\z')][string]$CertificateThumbprint,
+    [ValidatePattern('\Ahttps://[A-Za-z0-9.-]+(/[A-Za-z0-9._~/-]*)?\z')][string]$TimestampUrl,
     [switch]$Offline,
     [switch]$TestInstall
 )
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 $root = Split-Path -Parent $PSScriptRoot
+function Assert-ObsidianaSignature([string]$File) {
+    & $signTool verify /pa /all /tw $File
+    if ($LASTEXITCODE) { throw 'Windows signature or timestamp verification failed.' }
+    $signature = Get-AuthenticodeSignature -LiteralPath $File
+    if ($signature.Status -ne 'Valid' -or !$signature.TimeStamperCertificate -or
+        $signature.SignerCertificate.Thumbprint -ne $CertificateThumbprint) {
+        throw 'Unexpected publisher or missing timestamp.'
+    }
+}
+
 $oldFlags = $env:CARGO_ENCODED_RUSTFLAGS
 Push-Location -LiteralPath $root
 try {
@@ -25,15 +37,41 @@ try {
     $rc = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\rc.exe" |
         Sort-Object { [version]$_.Directory.Parent.Name } -Descending | Select-Object -First 1
     if (!$rc) { throw 'Install the Windows SDK (x64 resource compiler).' }
+    $signing = $PSBoundParameters.ContainsKey('CertificateThumbprint') -or $PSBoundParameters.ContainsKey('TimestampUrl')
+    if ($signing) {
+        if (!$CertificateThumbprint -or !$TimestampUrl) { throw 'Specify both -CertificateThumbprint and -TimestampUrl.' }
+        $signTool = Join-Path $rc.Directory.FullName 'signtool.exe'
+        if (!(Test-Path -LiteralPath $signTool -PathType Leaf)) { throw 'Install SignTool from the Windows SDK.' }
+        $cert = Get-ChildItem Cert:\CurrentUser\My -CodeSigningCert |
+            Where-Object Thumbprint -eq $CertificateThumbprint
+        $now = Get-Date
+        if (!$cert -or !$cert.HasPrivateKey -or $now -lt $cert.NotBefore -or $now -ge $cert.NotAfter) {
+            throw 'Current user has no valid matching code signing certificate with a private key.'
+        }
+        # /sha1 selects the certificate in the Windows store. Both digests use SHA-256.
+        $signArgs = @('sign','/s','My','/sha1',$CertificateThumbprint,'/fd','SHA256','/tr',$TimestampUrl,'/td','SHA256')
+    } else {
+        Write-Warning 'Unsigned packages. Disclose the signing status in the installation instructions and release notes. Updates require manual installation.'
+    }
     $options = @('--locked')
     if ($Offline) { $options += '--offline' }
     $metadata = cargo metadata --format-version 1 --no-deps @options | ConvertFrom-Json
     if ($LASTEXITCODE) { throw 'Cargo metadata failed.' }
     $version = $metadata.packages[0].version
-    if ($version -notmatch '^(\d+)\.(\d+)\.(\d+)(?:-beta\.(\d+))?$') { throw 'Expected SemVer stable or beta.N' }
-    $parts = @([int]$Matches[1],[int]$Matches[2],[int]$Matches[3],$(if ($Matches[4]) {[int]$Matches[4]} else {65535}))
-    if ($version.EndsWith('-beta.65535')) { throw 'The fourth component 65535 is reserved for stable releases.' }
-    if ($parts.Where({ $_ -gt 65535 })) { throw 'Version resource overflow.' }
+    if ($version -cnotmatch '^([0-9]+)\.([0-9]+)\.([0-9]+)(?:-(beta|rc)\.(0|[1-9][0-9]*))?$') {
+        throw 'Expected a stable, beta.N or rc.N version.'
+    }
+    $revision = 65535
+    if ($Matches[4]) {
+        $revision = [int]$Matches[5]
+        if ($revision -gt 32767) { throw 'Preview number exceeds 32767.' }
+        if ($Matches[4] -eq 'rc') {
+            if (!$revision) { throw 'Release candidate numbers start at 1.' }
+            $revision += 32767
+        }
+    }
+    $parts = @([int]$Matches[1],[int]$Matches[2],[int]$Matches[3],$revision)
+    if ($parts.Where({ $_ -gt 65535 }).Count) { throw 'Version resource overflow.' }
     $name = "Obsidiana-$version-x64"
     $files = "$name-Setup.exe", "$name-Portable.zip", "$name-SHA256.txt"
     foreach ($file in $files) {
@@ -42,13 +80,8 @@ try {
     $work = Join-Path $metadata.target_directory ('package-' + [guid]::NewGuid().ToString('N'))
     $stage = Join-Path $work 'payload'
     [void][IO.Directory]::CreateDirectory($stage)
-    $icon = Join-Path $work 'obsidiana.ico'
+    $icon = Join-Path $root 'assets/obsidiana.ico'
     $res = Join-Path $work 'obsidiana.res'
-    $iconTool = Join-Path $work 'icon.exe'
-    rustc --edition 2021 installer/icon.rs -o $iconTool
-    if ($LASTEXITCODE) { throw 'Icon build failed.' }
-    & $iconTool $icon
-    if ($LASTEXITCODE) { throw 'Icon export failed.' }
     $header = "#define VERSION_NUM $($parts -join ',')`n#define VERSION_STR `"$version\0`""
     $resource = Join-Path $work 'obsidiana.rc'
     [IO.File]::WriteAllText($resource, $header + "`n" + (Get-Content installer/obsidiana.rc -Raw), [Text.Encoding]::ASCII)
@@ -74,6 +107,11 @@ try {
             throw 'Local path or external VC runtime in the executable.'
         }
     }
+    if ($signing) {
+        & $signTool @signArgs $exe
+        if ($LASTEXITCODE) { throw 'Application signing failed.' }
+        Assert-ObsidianaSignature $exe
+    }
     $manifest = @(
         'LICENSE', 'NOTICE.md', 'README.md', 'README.pt-BR.md', 'SECURITY.md', 'CHANGELOG.md',
         'installer/README.md', 'docs/images/home-en.png', 'docs/images/options-en.png',
@@ -95,9 +133,62 @@ try {
         [void][IO.Directory]::CreateDirectory((Split-Path $dest))
         Copy-Item -LiteralPath $file -Destination $dest
     }
-    $flags = @('/Q', "/DPayload=$stage", "/DIcon=$icon", "/DVersion=$version", "/DWinVersion=$($parts -join '.')", "/O$work")
-    & $Compiler @flags "/F$name-Setup" installer/obsidiana.iss
+    # Reuse the icon for both wizard layouts. Inno 6.3 supports 32-bit BMP.
+    Add-Type -AssemblyName System.Drawing
+    $mark = if ([Drawing.Icon].GetMember('ExtractIcon').Length) {
+        [Drawing.Icon]::ExtractIcon($icon, 0, 256)
+    } else {
+        [Drawing.Icon]::new($icon, 128, 128)
+    }
+    if (!$mark) { throw 'Could not load the wizard icon.' }
+    $side = $small = $graphics = $null
+    try {
+        $small = $mark.ToBitmap()
+        $mid = [int]($small.Width / 2)
+        if ($small.Width -ne $small.Height -or $small.Width -lt 128 -or
+            $small.GetPixel($mid, $mid).A -ne 0 -or $small.GetPixel($mid, [int]($mid / 4)).A -lt 200) {
+            throw 'Setup needs a large Onyx icon with an open center.'
+        }
+        $side = [Drawing.Bitmap]::new(328, 628)
+        $graphics = [Drawing.Graphics]::FromImage($side)
+        $graphics.Clear([Drawing.Color]::FromArgb(16, 19, 26))
+        $graphics.InterpolationMode = [Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
+        $graphics.PixelOffsetMode = [Drawing.Drawing2D.PixelOffsetMode]::HighQuality
+        $graphics.DrawImage($small, 52, 202, 224, 224)
+        $graphics.Flush()
+        $side.Save((Join-Path $work 'welcome.bmp'), [Drawing.Imaging.ImageFormat]::Bmp)
+        $small.Save((Join-Path $work 'header.bmp'), [Drawing.Imaging.ImageFormat]::Bmp)
+    } finally {
+        ${graphics}?.Dispose()
+        ${side}?.Dispose()
+        ${small}?.Dispose()
+        $mark.Dispose()
+    }
+    $flags = @('/Q', "/DPayload=$stage", "/DIcon=$icon", "/DWizardDir=$work", "/DVersion=$version", "/DWinVersion=$($parts -join '.')", "/O$work")
+    $production = @()
+    if ($signing) {
+        # Inno also signs the uninstaller. Never pass signing flags to the disposable fixture.
+        $tool = '/SObsidianaPublisher=$q' + $signTool + '$q ' + ($signArgs -join ' ') + ' $f'
+        $production = @('/DSignObsidiana', $tool)
+    }
+    & $Compiler @flags @production "/F$name-Setup" installer/obsidiana.iss
     if ($LASTEXITCODE) { throw 'Setup build failed.' }
+    $setup = Join-Path $work $files[0]
+    if ($signing) {
+        Assert-ObsidianaSignature $exe
+        Assert-ObsidianaSignature $setup
+    }
+    $setupInfo = (Get-Item -LiteralPath $setup).VersionInfo
+    if ($setupInfo.ProductName.TrimEnd() -cne 'Obsidiana' -or $setupInfo.FileDescription.TrimEnd() -cne 'Obsidiana Setup') {
+        throw 'Unexpected Setup identity.'
+    }
+    if ((Get-Item -LiteralPath $setup).Length -gt 32MB) { throw 'Setup exceeds the updater limit.' }
+    foreach ($file in $exe, $setup) {
+        $info = (Get-Item -LiteralPath $file).VersionInfo
+        if ($info.ProductVersion.Trim() -cne $version -or $info.FileVersionRaw.ToString() -cne ($parts -join '.')) {
+            throw 'Application or Setup version does not match the update channel.'
+        }
+    }
     $zip = Join-Path $work $files[1]
     [IO.Compression.ZipFile]::CreateFromDirectory($stage, $zip)
     if ($TestInstall) {
