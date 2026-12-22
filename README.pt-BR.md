@@ -12,7 +12,7 @@ Uma ilha no topo do Windows para controlar áudio e mídia, consultar baterias e
 
 *Prévia exportada pelo renderizador nativo a 150% com dados fictícios. Neste exemplo, o aplicativo simula um computador sem o Codex detectado.*
 
-> **Candidata local · 1.0.0-rc.1**
+> **Candidata local · 1.0.0-rc.2**
 > Esta cópia contém uma versão de teste ainda sem publicação. Mantenha a pasta portátil completa e separada. Encerre a Ilha pela bandeja antes de abrir `Obsidiana.exe`. Faça uma cópia do perfil, que é compartilhado com a instalação existente. Os links abaixo continuam apontando para a Beta anterior.
 
 ## Testar a Beta para Windows x64

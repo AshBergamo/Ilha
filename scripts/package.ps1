@@ -80,13 +80,8 @@ try {
     $work = Join-Path $metadata.target_directory ('package-' + [guid]::NewGuid().ToString('N'))
     $stage = Join-Path $work 'payload'
     [void][IO.Directory]::CreateDirectory($stage)
-    $icon = Join-Path $work 'obsidiana.ico'
+    $icon = Join-Path $root 'assets/obsidiana.ico'
     $res = Join-Path $work 'obsidiana.res'
-    $iconTool = Join-Path $work 'icon.exe'
-    rustc --edition 2021 installer/icon.rs -o $iconTool
-    if ($LASTEXITCODE) { throw 'Icon build failed.' }
-    & $iconTool $icon
-    if ($LASTEXITCODE) { throw 'Icon export failed.' }
     $header = "#define VERSION_NUM $($parts -join ',')`n#define VERSION_STR `"$version\0`""
     $resource = Join-Path $work 'obsidiana.rc'
     [IO.File]::WriteAllText($resource, $header + "`n" + (Get-Content installer/obsidiana.rc -Raw), [Text.Encoding]::ASCII)
@@ -138,7 +133,38 @@ try {
         [void][IO.Directory]::CreateDirectory((Split-Path $dest))
         Copy-Item -LiteralPath $file -Destination $dest
     }
-    $flags = @('/Q', "/DPayload=$stage", "/DIcon=$icon", "/DVersion=$version", "/DWinVersion=$($parts -join '.')", "/O$work")
+    # Reuse the icon for both wizard layouts. Inno 6.3 supports 32-bit BMP.
+    Add-Type -AssemblyName System.Drawing
+    $mark = if ([Drawing.Icon].GetMember('ExtractIcon').Length) {
+        [Drawing.Icon]::ExtractIcon($icon, 0, 256)
+    } else {
+        [Drawing.Icon]::new($icon, 128, 128)
+    }
+    if (!$mark) { throw 'Could not load the wizard icon.' }
+    $side = $small = $graphics = $null
+    try {
+        $small = $mark.ToBitmap()
+        $mid = [int]($small.Width / 2)
+        if ($small.Width -ne $small.Height -or $small.Width -lt 128 -or
+            $small.GetPixel($mid, $mid).A -ne 0 -or $small.GetPixel($mid, [int]($mid / 4)).A -lt 200) {
+            throw 'Setup needs a large Onyx icon with an open center.'
+        }
+        $side = [Drawing.Bitmap]::new(328, 628)
+        $graphics = [Drawing.Graphics]::FromImage($side)
+        $graphics.Clear([Drawing.Color]::FromArgb(16, 19, 26))
+        $graphics.InterpolationMode = [Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
+        $graphics.PixelOffsetMode = [Drawing.Drawing2D.PixelOffsetMode]::HighQuality
+        $graphics.DrawImage($small, 52, 202, 224, 224)
+        $graphics.Flush()
+        $side.Save((Join-Path $work 'welcome.bmp'), [Drawing.Imaging.ImageFormat]::Bmp)
+        $small.Save((Join-Path $work 'header.bmp'), [Drawing.Imaging.ImageFormat]::Bmp)
+    } finally {
+        ${graphics}?.Dispose()
+        ${side}?.Dispose()
+        ${small}?.Dispose()
+        $mark.Dispose()
+    }
+    $flags = @('/Q', "/DPayload=$stage", "/DIcon=$icon", "/DWizardDir=$work", "/DVersion=$version", "/DWinVersion=$($parts -join '.')", "/O$work")
     $production = @()
     if ($signing) {
         # Inno also signs the uninstaller. Never pass signing flags to the disposable fixture.

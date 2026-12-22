@@ -38,7 +38,7 @@ mod battery_names;
 pub(crate) mod codex_panel;
 mod displays;
 pub(crate) mod extras;
-mod icon;
+pub(crate) mod icon;
 pub(crate) mod menus;
 pub(crate) mod options;
 mod preferences;
@@ -396,6 +396,7 @@ struct App {
     hooks: [HWINEVENTHOOK; 2],
     location_thread: u32,
     tray: NOTIFYICONDATAW,
+    tray_size: i32,
     taskbar_created: u32,
     shell: bool,
 }
@@ -521,11 +522,6 @@ pub unsafe fn set_visible(hwnd: HWND, visible: bool) -> Result<()> {
     }
 }
 
-unsafe fn tray_icon() -> Result<HICON> {
-    let (mask, pixels) = icon::bitmap();
-    CreateIcon(None, 32, 32, 1, 32, mask.as_ptr(), pixels.as_ptr().cast())
-}
-
 unsafe fn add_tray(tray: &NOTIFYICONDATAW) -> bool {
     if Shell_NotifyIconW(NIM_ADD, tray).as_bool() {
         let mut version = *tray;
@@ -553,13 +549,14 @@ impl App {
         let fit =
             render::fit_to_monitor(screen.right - screen.left, screen.bottom - screen.top, dpi);
         let renderer = Renderer::for_monitor(dpi, fit)?;
+        let tray_size = icon::tray_size();
         let mut tray = NOTIFYICONDATAW {
             cbSize: size_of::<NOTIFYICONDATAW>() as u32,
             hWnd: hwnd,
             uID: 1,
             uFlags: NIF_MESSAGE | NIF_ICON | NIF_TIP | NIF_SHOWTIP,
             uCallbackMessage: TRAY,
-            hIcon: tray_icon()?,
+            hIcon: icon::load(tray_size)?,
             ..Default::default()
         };
         for (slot, unit) in tray
@@ -730,6 +727,7 @@ impl App {
             hooks: [foreground_hook, HWINEVENTHOOK::default()],
             location_thread: 0,
             tray,
+            tray_size,
             taskbar_created: if shell {
                 RegisterWindowMessageW(w!("TaskbarCreated"))
             } else {
@@ -1737,8 +1735,30 @@ impl App {
         Ok(())
     }
 
+    unsafe fn refresh_tray(&mut self, recreated: bool) {
+        let size = icon::tray_size();
+        if size == self.tray_size && !recreated {
+            return;
+        }
+        let mut update = self.tray;
+        if size != self.tray_size {
+            update.hIcon = icon::load(size).unwrap_or(self.tray.hIcon);
+        }
+        // Explorer can announce TaskbarCreated on a DPI change with the old entry still present.
+        let accepted =
+            (recreated && add_tray(&update)) || Shell_NotifyIconW(NIM_MODIFY, &update).as_bool();
+        if update.hIcon != self.tray.hIcon {
+            if accepted {
+                self.tray_size = size;
+                std::mem::swap(&mut self.tray.hIcon, &mut update.hIcon);
+            }
+            let _ = DestroyIcon(update.hIcon);
+        }
+    }
+
     unsafe fn refresh_display(&mut self) -> Result<()> {
         if self.shell {
+            self.refresh_tray(false);
             self.discover_screens()?;
         }
         self.fullscreen_changed()?;
@@ -3529,7 +3549,7 @@ impl App {
                 self.toggle()?
             }
             msg if self.shell && msg == self.taskbar_created => {
-                add_tray(&self.tray);
+                self.refresh_tray(true);
             }
             _ => return Ok(false),
         }
@@ -3884,6 +3904,7 @@ pub unsafe fn create_window() -> Result<HWND> {
     RegisterClassW(&WNDCLASSW {
         lpfnWndProc: Some(window_proc),
         hInstance: instance.into(),
+        hIcon: LoadIconW(Some(instance.into()), icon::ONYX)?,
         hCursor: LoadCursorW(None, IDC_ARROW)?,
         lpszClassName: class,
         ..Default::default()

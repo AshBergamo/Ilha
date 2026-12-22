@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.0-rc.2 · unreleased Windows candidate
+
+- Use the Onyx icon for the application, notification area, version rows in Updates and Diagnostics, and Setup. Include small sizes for display scaling and a larger image for Explorer.
+
 ## 1.0.0-rc.1 · unreleased Windows candidate
 
 - Order release candidates after betas and before the stable release in both Windows version resources and update checks.

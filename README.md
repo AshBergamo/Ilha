@@ -12,7 +12,7 @@ A small Windows overlay for audio, media, device batteries, performance, timers 
 
 *Native renderer export with fictional data at 150% scale. The computer in this example has no detected Codex installation.*
 
-> **Local candidate · 1.0.0-rc.1**
+> **Local candidate · 1.0.0-rc.2**
 > This checkout contains an unpublished test build. Keep the full portable folder separate and quit any running copy before opening `Obsidiana.exe`. The app shares the installed profile. Back it up first. The download links below still refer to the previously released beta.
 
 ## Try the Windows x64 beta

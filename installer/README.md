@@ -14,6 +14,8 @@ Startup can be enabled after testing from **Settings → Preferences and activit
 
 ## Build packages from source
 
+The app, notification area and Setup share the Onyx icon from `assets/obsidiana.ico` in the source tree. Keep its transparent center and small images when replacing it. Cargo embeds the icon through the Windows SDK. Packaging takes the wizard images from the same file. The header uses a square image and the welcome and finish pages center the mark on a dark background.
+
 Install PowerShell 7.2+, stable Rust MSVC x64, Visual Studio C++ build tools, a Windows SDK with x64 `rc.exe` and [Inno Setup 6.3+](https://jrsoftware.org/isdl.php) with the Brazilian Portuguese translation. Run at the repository root.
 
 ```powershell
