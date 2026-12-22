@@ -4,13 +4,13 @@ use std::{
     time::{Duration, Instant},
 };
 
-pub const HOVER_MS: u32 = 150;
-pub const LEAVE_MS: u32 = 220;
+pub const HOVER_MS: u32 = 90;
+pub const LEAVE_MS: u32 = 150;
 pub const EDGE_POLL_MS: u32 = 120;
-pub const EDGE_DWELL_MS: u64 = 240;
+pub const EDGE_DWELL_MS: u64 = 110;
 pub const NOTICE_MS: u32 = 3000;
-pub const OPEN_MS: u64 = 230;
-pub const CLOSE_MS: u64 = 170;
+pub const OPEN_MS: u64 = 195;
+pub const CLOSE_MS: u64 = 150;
 pub const FRAME_MS: u32 = 16;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

@@ -128,7 +128,7 @@ fn translate(source: &'static str) -> &'static str {
         "Ativado · sem conexão" => "On · disconnected",
         "Ativar" => "Enable",
         "Ativas por eventos" => "On · event listener",
-        "Ativas · consulta a cada 750 ms" => "On · checks every 750 ms",
+        "Ativas · pausas de 750–1250 ms" => "On · 750–1250 ms between checks",
         "Ative em /hooks" => "Enable in /hooks",
         "Atividade desativada" => "Activity off",
         "Atividade e pedidos de atenção" => "Activity and requests for attention",

@@ -58,7 +58,15 @@ fn on_battery() -> bool {
 
 impl App {
     pub(super) fn animation_step(&self) -> u32 {
-        self.pace.animation()
+        // Keep brief panel interactions smooth without accelerating background sampling.
+        if self.settings.profile == Profile::Auto
+            && !self.on_battery
+            && (self.target == View::Panel || self.state.view() == View::Panel)
+        {
+            Profile::Balanced.animation()
+        } else {
+            self.pace.animation()
+        }
     }
     pub(super) fn meter_step(&self) -> u32 {
         self.pace.meter()
