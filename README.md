@@ -18,6 +18,8 @@ A small Windows overlay for audio, media, device batteries, performance, timers 
 
 The target is Windows 10 build 17763 or later and Windows 11 on x64. See the [validation matrix](docs/validation.md) for tested configurations. No Rust toolchain, Codex account or hardware monitor is required.
 
+**CPU temperature (optional).** Neither the installer nor the portable ZIP includes Core Temp. If **Performance** already shows a CPU temperature, you’re all set. If it shows `—`, you can install [Core Temp from ALCPU](https://www.alcpu.com/CoreTemp/) separately and keep it running with shared memory enabled. On supported single-socket systems, Obsidiana shows the hottest core reported by Core Temp.
+
 1. Open [official releases](https://github.com/AshBergamo/Ilha/releases). If 1.0.0 has no release with attached files, it is still in preparation. The [unsigned beta](https://github.com/AshBergamo/Ilha/releases/tag/v0.23.0-beta.1) is a separate prerelease.
 2. In **Assets**, choose the x64 installer or portable ZIP. Before opening it, compare its SHA-256 with the matching filename in that version’s `-SHA256.txt` file. In PowerShell, run the following command in the download folder, substituting the actual filename. A match verifies integrity against that list. It cannot verify publisher identity.
 
@@ -42,7 +44,7 @@ The target is Windows 10 build 17763 or later and Windows 11 on x64. See the [va
 | Timers and weather | Run a countdown or focus session. Select a Brazilian city for the optional forecast. The calendar can read a local `agenda.ics`. |
 | Displays and alerts | Use the primary display, choose one, follow the foreground window or show compact copies on all displays. Hover to move the interactive panel. An alert appears once. Its destination can be set separately. |
 
-**Settings → Integrations** opens local, bilingual setup and removal guides for [Codex](integracoes/codex.html), [browser downloads](integracoes/downloads.html), [CPU temperature](integracoes/cpu.html), [FPS](integracoes/fps.html) and [media](integracoes/media.html). You choose which steps to run. Core Temp is external. An optional PresentMon tool needs compatible frame events. No driver or privileged helper is installed by Obsidiana.
+**Settings → Integrations** opens local, bilingual setup and removal guides for [Codex](integracoes/codex.html), [browser downloads](integracoes/downloads.html), [CPU temperature](integracoes/cpu.html), [FPS](integracoes/fps.html) and [media](integracoes/media.html). You choose which steps to run. An optional PresentMon tool needs compatible frame events. No driver or privileged helper is installed by Obsidiana.
 
 ## Data, updates and removal
 

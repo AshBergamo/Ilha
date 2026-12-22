@@ -18,6 +18,8 @@ Uma ilha no topo do Windows para controlar áudio e mídia, consultar baterias e
 
 O alvo é Windows 10 a partir da compilação 17763 e Windows 11 x64. Veja as configurações verificadas na [matriz de testes](docs/validation.md). Rust, conta do Codex e monitor de hardware são dispensáveis para usar a Ilha.
 
+**Temperatura da CPU (opcional).** O Core Temp não vem no instalador nem no ZIP portátil. Se a aba **Desempenho** já mostra a temperatura da CPU, você não precisa instalar nada. Se aparecer `—`, você pode instalar o [Core Temp da ALCPU](https://www.alcpu.com/CoreTemp/) separadamente e mantê-lo aberto com a memória compartilhada habilitada. Em PCs compatíveis com um único soquete, a Obsidiana mostra a temperatura do núcleo mais quente informada pelo Core Temp.
+
 1. Abra as [versões oficiais](https://github.com/AshBergamo/Ilha/releases). Se a 1.0.0 ainda não aparecer com os anexos, ela está em preparação. A [Beta sem assinatura](https://github.com/AshBergamo/Ilha/releases/tag/v0.23.0-beta.1) é uma prévia separada.
 2. Em **Assets**, escolha o instalador x64 ou o ZIP portátil. Antes de abrir, compare o SHA-256 com a linha do mesmo arquivo na lista `-SHA256.txt` dessa versão. No PowerShell, na pasta de download, use o comando abaixo com o nome do arquivo baixado. O hash confirma se o arquivo corresponde à lista. Ele não identifica o editor.
 
@@ -42,7 +44,7 @@ O alvo é Windows 10 a partir da compilação 17763 e Windows 11 x64. Veja as co
 | Temporizadores e clima | Use uma contagem ou sessão de foco. Escolha uma cidade brasileira para a previsão opcional. O calendário pode ler um arquivo `agenda.ics` local. |
 | Telas e avisos | Escolha a principal, fixe em um monitor, acompanhe a janela ativa ou use cópias compactas em todas as telas. Passe o mouse para mover o painel interativo. Cada aviso aparece uma vez e pode ter destino próprio. |
 
-**Ajustes → Integrações** abre guias locais bilíngues para [Codex](integracoes/codex.html), [downloads](integracoes/downloads.html), [temperatura da CPU](integracoes/cpu.html), [FPS](integracoes/fps.html) e [mídia](integracoes/media.html). Você escolhe os passos. O Core Temp é externo. O PresentMon opcional depende de eventos compatíveis. A Obsidiana não instala drivers nem leitores privilegiados.
+**Ajustes → Integrações** abre guias locais bilíngues para [Codex](integracoes/codex.html), [downloads](integracoes/downloads.html), [temperatura da CPU](integracoes/cpu.html), [FPS](integracoes/fps.html) e [mídia](integracoes/media.html). Você escolhe os passos. O PresentMon opcional depende de eventos compatíveis. A Obsidiana não instala drivers nem leitores privilegiados.
 
 ## Dados, atualizações e remoção
 
