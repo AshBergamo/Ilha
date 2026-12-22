@@ -1,5 +1,13 @@
 # Installing and recovering Obsidiana
 
+**The Obsidiana 1.0.0 app and installer are unsigned.** Windows may report an unknown publisher or block execution. Keep Windows security and antivirus protection enabled. Download only from [official releases](https://github.com/AshBergamo/Ilha/releases). Check the installer or ZIP before opening it. Replace the example with the exact file you downloaded.
+
+```powershell
+Get-FileHash -Algorithm SHA256 -LiteralPath ".\Obsidiana-1.0.0-x64-Portable.zip" | Select-Object -ExpandProperty Hash
+```
+
+Compare the result with the matching line in `Obsidiana-1.0.0-x64-SHA256.txt` from a trusted source. A matching hash checks integrity only. Stop if the hash differs, a security tool flags the file or Windows blocks it. This version links to the release page for manual updates. [Leia em português](../README.pt-BR.md#instalar-no-windows-x64).
+
 The x64 package runs under a standard Windows account. Setup installs to `%LOCALAPPDATA%\Programs\Obsidiana`, creates a Start menu shortcut and offers startup at sign-in. The portable ZIP needs its full directory. Do not extract it over a Setup installation. Both use one session mutex and the same `%LOCALAPPDATA%\IlhaPessoal` profile.
 
 ## Upgrade, repair or roll back
@@ -25,13 +33,13 @@ pwsh -File scripts/package.ps1 -TestInstall
 
 If Inno is outside its default x86 Program Files directory, supply `-Compiler 'D:\Tools\Inno Setup 6\ISCC.exe'`. For cached dependencies use `-Offline`. The default output is `dist`. Use `-Output` for a fresh directory on each repeat. Packaging refuses to overwrite an existing artifact. Optional `-PresentMon` accepts only the original [2.6.1 console x64 executable](https://github.com/GameTechDev/PresentMon/releases/tag/v2.6.1) with the pinned SHA-256. The accepted digest is `809c339627136cb618b1c702a330045614d90bed42a9a4c74f0d817d8142845a`. Do not include another binary in its place.
 
-The script uses Cargo.lock, embeds an icon and a version resource, selects the [static C runtime](https://doc.rust-lang.org/reference/linkage.html#static-and-dynamic-c-runtimes), checks the x64 executable and builds a portable ZIP, a per-user installer and a SHA-256 manifest. Without signing parameters this produces unsigned local test files. A portable copy always uses manual updates. A signed installation can check, ask to download, and ask again to launch Setup. Verify a downloaded file with `Get-FileHash -Algorithm SHA256` and compare it with an independently trusted manifest.
+The script uses Cargo.lock, embeds an icon and a version resource, selects the [static C runtime](https://doc.rust-lang.org/reference/linkage.html#static-and-dynamic-c-runtimes), checks the x64 executable and builds a portable ZIP, a per-user installer and a SHA-256 manifest. For the unsigned 1.0.0 package, omit both signing parameters. A portable copy always uses manual updates. A signed installation can check, ask to download, and ask again to launch Setup. Verify a downloaded file with `Get-FileHash -Algorithm SHA256` and compare it with an independently trusted manifest.
 
 `-TestInstall` compiles a separate fixture installer locked to a new build subdirectory. It rejects a foreign directory, installs the staged payload, repairs a damaged guide, compares all shipped files and removes the installation while preserving an unrelated marker file. It disables login, shortcuts, app launch and uninstall registration. These production behaviors require a disposable Windows account for verification.
 
 ## Sign a release
 
-Use a trusted Windows release machine and a reviewed commit. The [code signing policy](../docs/releases.md#code-signing-policy) applies. The built-in route uses a dedicated trusted code-signing certificate accessible to Windows in `CurrentUser\My`, a protected signing key, a provider-approved HTTPS RFC 3161 endpoint and [SignTool](https://learn.microsoft.com/en-us/windows/win32/seccrypto/signtool) from the x64 Windows SDK. Keep the private key with its provider or hardware. Never save it in Git or give it to PR jobs. Do not install test trust roots.
+This optional procedure is for future signed builds. For 1.0.0, use the unsigned build above. Signing requires a trusted Windows release machine and a reviewed commit. The [code signing policy](../docs/releases.md#code-signing-policy) applies. The built-in route uses a dedicated trusted code-signing certificate accessible to Windows in `CurrentUser\My`, a protected signing key, a provider-approved HTTPS RFC 3161 endpoint and [SignTool](https://learn.microsoft.com/en-us/windows/win32/seccrypto/signtool) from the x64 Windows SDK. Keep the private key with its provider or hardware. Never save it in Git or give it to PR jobs. Do not install test trust roots.
 
 ```powershell
 $thumb = Read-Host 'Public certificate thumbprint'

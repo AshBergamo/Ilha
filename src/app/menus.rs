@@ -1446,7 +1446,7 @@ pub(super) unsafe fn portable_previews(dir: &std::path::Path) -> Result<()> {
         for (label, status) in [
             ("updates-private", Status::Inaccessible),
             ("updates-empty", Status::NoRelease),
-            ("updates-manual", Status::Manual("1.0.0".into())),
+            ("updates-manual", Status::Manual("1.0.1".into())),
         ] {
             app.updates.status = status;
             app.show_page(Action::Updates);

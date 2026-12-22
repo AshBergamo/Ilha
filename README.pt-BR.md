@@ -12,17 +12,22 @@ Uma ilha no topo do Windows para controlar áudio e mídia, consultar baterias e
 
 *Prévia exportada pelo renderizador nativo a 150% com dados fictícios. Neste exemplo, o aplicativo simula um computador sem o Codex detectado.*
 
-> **Candidata local · 1.0.0-rc.2**
-> Esta cópia contém uma versão de teste ainda sem publicação. Mantenha a pasta portátil completa e separada. Encerre a Ilha pela bandeja antes de abrir `Obsidiana.exe`. Faça uma cópia do perfil, que é compartilhado com a instalação existente. Os links abaixo continuam apontando para a Beta anterior.
+## Instalar no Windows x64
 
-## Testar a Beta para Windows x64
+**A Obsidiana 1.0.0 não tem assinatura digital.** O Windows pode avisar que o editor é desconhecido ou bloquear o aplicativo. Mantenha o SmartScreen e o antivírus ativos. Se houver bloqueio ou o hash for diferente, pare. As atualizações são instaladas manualmente.
 
-**A [Obsidiana v0.23.0-beta.1](https://github.com/AshBergamo/Ilha/releases/tag/v0.23.0-beta.1) é uma versão de testes.** O alvo é Windows 10 a partir da compilação 17763 e Windows 11 x64. Veja as configurações verificadas na [matriz de testes](docs/validation.md). Rust, conta do Codex e monitor de hardware são dispensáveis para usar a Ilha.
+O alvo é Windows 10 a partir da compilação 17763 e Windows 11 x64. Veja as configurações verificadas na [matriz de testes](docs/validation.md). Rust, conta do Codex e monitor de hardware são dispensáveis para usar a Ilha.
 
-1. Abra a [página de download da Beta](https://github.com/AshBergamo/Ilha/releases/tag/v0.23.0-beta.1). Em **Assets**, escolha o instalador ou o ZIP portátil e confira o SHA-256 com uma cópia confiável da lista de verificação. Esta Beta está sem assinatura digital. Mantenha as proteções do Windows e do antivírus ativas.
-2. Encerre a versão anterior pela bandeja. Execute `Obsidiana-0.23.0-beta.1-x64-Setup.exe` como usuário comum. Iniciar com o Windows é opcional. Para a versão portátil, extraia **todo o ZIP** numa pasta nova e abra `Obsidiana.exe`.
-3. Passe o ponteiro pelo topo central. **Ctrl + Alt + I** chama a Ilha quando o Windows permite. Se o atalho já estiver ocupado, confira a tecla atribuída na bandeja. J e K são alternativas. Tela cheia exclusiva ou cursor preso podem limitar o acesso.
-4. Abra **Sistema → Ajustes** ou use o menu da bandeja se tiver ocultado Sistema. Entre em **Abas visíveis** ou **Preferências e atividades**. O idioma acompanha o Windows e pode ser alterado para português ou inglês.
+1. Abra as [versões oficiais](https://github.com/AshBergamo/Ilha/releases). Se a 1.0.0 ainda não aparecer com os anexos, ela está em preparação. A [Beta sem assinatura](https://github.com/AshBergamo/Ilha/releases/tag/v0.23.0-beta.1) é uma prévia separada.
+2. Em **Assets**, escolha o instalador x64 ou o ZIP portátil. Antes de abrir, compare o SHA-256 com a linha do mesmo arquivo na lista `-SHA256.txt` dessa versão. No PowerShell, na pasta de download, use o comando abaixo com o nome do arquivo baixado. O hash confirma se o arquivo corresponde à lista. Ele não identifica o editor.
+
+   ```powershell
+   Get-FileHash -Algorithm SHA256 -LiteralPath ".\Obsidiana-1.0.0-x64-Setup.exe" | Select-Object -ExpandProperty Hash
+   ```
+
+3. Saia da cópia em uso pela bandeja e faça uma cópia de segurança de `%LOCALAPPDATA%\IlhaPessoal`. Execute o instalador como usuário comum. Iniciar com o Windows é opcional. Para usar a versão portátil, extraia **todo o ZIP** numa pasta nova e abra `Obsidiana.exe`.
+4. Passe o ponteiro pelo topo central. **Ctrl + Alt + I** chama a Ilha quando o Windows permite. Se o atalho já estiver ocupado, confira a tecla atribuída na bandeja. J e K são alternativas. Tela cheia exclusiva ou cursor preso podem limitar o acesso.
+5. Abra **Sistema → Ajustes** ou use o menu da bandeja se tiver ocultado Sistema. Entre em **Abas visíveis** ou **Preferências e atividades**. O idioma acompanha o Windows e pode ser alterado para português ou inglês.
 
 ![Preferências de recursos, idioma, telas, atualizações e diagnóstico local](docs/images/options-pt-BR.png)
 
@@ -43,16 +48,16 @@ Uma ilha no topo do Windows para controlar áudio e mídia, consultar baterias e
 
 - A interface dispensa captura de tela ou de janelas. Num perfil novo, o acesso às notificações do Windows começa desligado. Ative em **Sistema → Avisos** e confira os filtros e as prévias. Os avisos temporários deixam o clique atravessar.
 - A pasta `%LOCALAPPDATA%\IlhaPessoal` é compartilhada pelas versões instalada e portátil. O arquivo de preferências anterior é mantido na migração. Só uma instância roda por sessão do Windows.
-- O clima envia a cidade escolhida e suas coordenadas ao Open-Meteo. A busca de versões consulta a API do GitHub Releases sem credenciais. O padrão é Estável. Selecione Desativado para interromper consultas ou Beta para incluir prévias. Na candidata, **Ajustes → Preferências e atividades → Atualizações** diferencia um canal inacessível de um canal sem versão publicada. Cópias portáteis ou sem assinatura verificada oferecem o link da versão para a atualização manual. Instalações verificadas pedem confirmação para baixar e outra para abrir o instalador. Veja a [política de assinatura](installer/README.md#sign-a-release).
+- O clima envia a cidade escolhida e suas coordenadas ao Open-Meteo. **Ajustes → Preferências e atividades → Atualizações** consulta o GitHub Releases sem credenciais. O padrão é Estável. Selecione Desativado para interromper consultas ou Beta para incluir prévias. A versão 1.0.0 pode avisar e abrir a página de uma atualização. Baixe e instale a nova versão manualmente seguindo os passos acima.
 - O diagnóstico mostra um resumo local. Após confirmação, o navegador abre um rascunho no GitHub com os dados exibidos. Revise antes de publicar. Uma issue pode ficar pública. Consulte a [política de segurança](SECURITY.md).
 - Antes de remover ou mover uma cópia, desfaça os conectores opcionais pelos respectivos guias. Saia pela bandeja. Use **Aplicativos instalados** para a instalação normal ou remova a pasta extraída da portátil. O perfil fica preservado. Os links de desenvolvimento se referem à árvore do código-fonte. Veja [instalação e recuperação](installer/README.md).
 
 ## Compilar
 
-Use Git, Rust estável para `x86_64-pc-windows-msvc`, ferramentas de compilação C++ do Visual Studio e Windows SDK. Use o [código-fonte da versão](https://github.com/AshBergamo/Ilha/tree/v0.23.0-beta.1) para compilar esta Beta. Para compilar uma cópia existente, comece em `cargo build` na raiz do projeto. Para baixar e compilar a versão publicada, execute o bloco inteiro no PowerShell.
+Use Git, Rust estável para `x86_64-pc-windows-msvc`, ferramentas de compilação C++ do Visual Studio e Windows SDK. Os comandos abaixo compilam a branch main atual. Para reproduzir uma versão publicada, selecione a tag exata antes de compilar.
 
 ```powershell
-git clone --branch v0.23.0-beta.1 --depth 1 https://github.com/AshBergamo/Ilha.git Obsidiana
+git clone --branch main https://github.com/AshBergamo/Ilha.git Obsidiana
 Set-Location Obsidiana
 cargo build --release --locked
 cargo test --locked

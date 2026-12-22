@@ -330,7 +330,7 @@ mod tests {
                 matches!(app.request.take(), Some(Request::Guide(path)) if path.ends_with("integracoes/codex.html"))
             );
             assert!(app.open_guide(415).is_err());
-            app.updates.status = Status::Manual("1.0.0".into());
+            app.updates.status = Status::Manual("1.0.1".into());
             let rows = app.update_rows();
             assert_eq!(rows.len(), 5);
             assert!(rows[3].target == Target::Info);

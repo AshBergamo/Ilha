@@ -56,4 +56,4 @@ cargo test --locked updates::tests::anonymous_release_channels -- --ignored --ex
 if ($LASTEXITCODE) { throw 'Unexpected update channel result' }
 ```
 
-On a disposable account, test an older signed installation against a newer authorized release signed with the same certificate. Deny each prompt in turn, switch channels, cancel Setup once and finally complete an upgrade. Check the retained profile, startup path, restored app and uninstaller. Repeat a manual upgrade from the previous unsigned beta.
+For unsigned 1.0.0, verify the manual offer, profile retention and rollback from the previous beta on a disposable account. Confirm that the app cannot authorize a download or launch. For a future signed release, test an older signed installation against a newer authorized release signed with the same certificate. Deny each prompt in turn, switch channels, cancel Setup once and finally complete an upgrade. Check the retained profile, startup path, restored app and uninstaller. Test the manual transition from an unsigned version as well.

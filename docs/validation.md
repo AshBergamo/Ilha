@@ -1,4 +1,12 @@
-# Windows validation · 0.23.0-beta.1
+# Windows validation
+
+## 1.0.0 · unsigned Windows x64 packages
+
+Use the [Windows checks](../.github/workflows/windows.yml) for the exact commit and follow the [release checklist](releases.md). An isolated Setup test covers folder ownership, installation, repair and removal. It does not exercise the real user’s startup entry. Verify the [packaged updater](ai/VALIDATION.md#check-the-packaged-updater) with `OBSID_SIGNATURE=unsigned`. A newer version must offer a link to GitHub, with no in-app installer action.
+
+Keep the [remaining platform checks](#before-a-public-or-stable-release) separate from CI. The measurements below belong to the earlier beta.
+
+## Historical results · 0.23.0-beta.1
 
 Local validation on Windows 11 Pro x64 build 26300, Intel Core i3-10105F (8 logical processors), NVIDIA GeForce RTX 5060, one enumerated display. Tools included Rust and Cargo 1.100.1 MSVC, PowerShell 7.7.0, Node 26.13.1, Git 2.56.1, Windows SDK and Inno Setup 6. The original local installation remained in use. No active desktop screenshot, video, mouse or keyboard automation, permission change, startup change or connector activation was required.
 
@@ -54,6 +62,6 @@ At 96 DPI the separate release drawing test warmed up for 20 frames then timed 2
 - Test normal Setup with a new standard account on Windows 10 and Windows 11 x64. Include a machine without development tools, Codex or optional monitors. Verify startup on/off, earlier installs, sign-in, uninstall registration, conflicting entries, cancellation, repair and downgrade using disposable profiles.
 - Verify supported computers with Intel and AMD CPUs, NVIDIA, AMD and integrated graphics. Exercise missing, removed and reconnected audio, Bluetooth, HID and battery devices.
 - Compare real high-DPI monitors, vertical and ultrawide layouts, hot-plug, focus changes, sleep and resume. Verify the keyboard shortcut, maximized windows, F11 and a borderless game. Record any restrictions on exclusive fullscreen.
-- Test real Spotify alongside a browser session, OS alerts and permission revocation, optional hooks and browser downloads, calendar, forecast and signed updates. Review support consent without exposing personal data.
+- Test real Spotify alongside a browser session, OS alerts and permission revocation, optional hooks and browser downloads, calendar, forecast and manual updates. Test signed upgrades before offering in-app installation in a future release. Review support consent without exposing personal data.
 - Repeat on an interactive test PC with the candidate closed, compact, open, hidden, pinned and animating. Keep the same scene and power settings. Record CPU, RAM, GPU, DWM, frame times, 1% lows, notebook power and extended idle stability. The current tests cannot set a game performance budget.
 - Complete the [release checklist](releases.md) and check active host rules before granting publication access.

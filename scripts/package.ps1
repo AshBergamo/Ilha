@@ -51,7 +51,7 @@ try {
         # /sha1 selects the certificate in the Windows store. Both digests use SHA-256.
         $signArgs = @('sign','/s','My','/sha1',$CertificateThumbprint,'/fd','SHA256','/tr',$TimestampUrl,'/td','SHA256')
     } else {
-        Write-Warning 'Unsigned test packages only. In-app installation will be unavailable.'
+        Write-Warning 'Unsigned packages. Disclose the signing status in the installation instructions and release notes. Updates require manual installation.'
     }
     $options = @('--locked')
     if ($Offline) { $options += '--offline' }

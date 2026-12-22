@@ -12,17 +12,22 @@ A small Windows overlay for audio, media, device batteries, performance, timers 
 
 *Native renderer export with fictional data at 150% scale. The computer in this example has no detected Codex installation.*
 
-> **Local candidate · 1.0.0-rc.2**
-> This checkout contains an unpublished test build. Keep the full portable folder separate and quit any running copy before opening `Obsidiana.exe`. The app shares the installed profile. Back it up first. The download links below still refer to the previously released beta.
+## Install on Windows x64
 
-## Try the Windows x64 beta
+**Obsidiana 1.0.0 is unsigned.** Windows may show an unknown publisher warning or block the app. Keep SmartScreen and antivirus protection enabled. Stop if a security tool blocks the file or the checksum differs. Updates require manual installation.
 
-**[Obsidiana v0.23.0-beta.1](https://github.com/AshBergamo/Ilha/releases/tag/v0.23.0-beta.1) is a prerelease.** The target is Windows 10 build 17763 or later and Windows 11 on x64. See the [validation matrix](docs/validation.md) for tested configurations. No Rust toolchain, Codex account or hardware monitoring utility is required to use the app.
+The target is Windows 10 build 17763 or later and Windows 11 on x64. See the [validation matrix](docs/validation.md) for tested configurations. No Rust toolchain, Codex account or hardware monitor is required.
 
-1. Open the [beta download page](https://github.com/AshBergamo/Ilha/releases/tag/v0.23.0-beta.1). Choose the installer or portable ZIP under **Assets** and check it against a trusted copy of the SHA-256 manifest. This beta is unsigned. Keep Windows and antivirus protection enabled.
-2. Quit any previous copy from its tray menu. Run `Obsidiana-0.23.0-beta.1-x64-Setup.exe` as a regular user. Startup at sign-in is optional. Alternatively extract the **entire** portable ZIP into a new folder and launch `Obsidiana.exe`.
-3. Point at the top center. **Ctrl + Alt + I** reveals the overlay when Windows permits it. Check the tray for the assigned shortcut if another app reserved it. J and K are alternatives. Exclusive fullscreen and captured cursors may limit access.
-4. Open **System → Settings**, or use the tray menu if you hid System. Choose **Tab visibility** or **Preferences and activity**. The language follows Windows by default and can be set to English or Brazilian Portuguese.
+1. Open [official releases](https://github.com/AshBergamo/Ilha/releases). If 1.0.0 has no release with attached files, it is still in preparation. The [unsigned beta](https://github.com/AshBergamo/Ilha/releases/tag/v0.23.0-beta.1) is a separate prerelease.
+2. In **Assets**, choose the x64 installer or portable ZIP. Before opening it, compare its SHA-256 with the matching filename in that version’s `-SHA256.txt` file. In PowerShell, run the following command in the download folder, substituting the actual filename. A match verifies integrity against that list. It cannot verify publisher identity.
+
+   ```powershell
+   Get-FileHash -Algorithm SHA256 -LiteralPath ".\Obsidiana-1.0.0-x64-Setup.exe" | Select-Object -ExpandProperty Hash
+   ```
+
+3. Quit any running copy from the tray and back up `%LOCALAPPDATA%\IlhaPessoal`. Run Setup as a regular user. Startup at sign-in is optional. For the portable version, extract the **entire ZIP** to a new folder and open `Obsidiana.exe`.
+4. Point at the top center. **Ctrl + Alt + I** reveals the overlay when Windows permits it. Check the tray for the assigned shortcut if another app reserved it. J and K are alternatives. Exclusive fullscreen and captured cursors may limit access.
+5. Open **System → Settings**, or use the tray menu if you hid System. Choose **Tab visibility** or **Preferences and activity**. The language follows Windows by default and can be set to English or Brazilian Portuguese.
 
 ![Preferences for resource use, language, displays, updates and local diagnostics](docs/images/options-en.png)
 
@@ -43,16 +48,16 @@ A small Windows overlay for audio, media, device batteries, performance, timers 
 
 - No screen or window capture is used for rendering. Windows notification access is off on a fresh profile. Enable it under **System → Alerts** and review app rules and previews. A temporary alert lets clicks pass through.
 - The profile lives in `%LOCALAPPDATA%\IlhaPessoal` and is shared by portable and installed copies. A previous settings file is kept during migration. One instance runs per login session.
-- Weather sends the chosen city and its resolved coordinates to Open-Meteo. Update checks use the GitHub Releases API without credentials. Stable is the default. Choose Off to stop checks or Beta to include previews. In the candidate, **Settings → Preferences and activity → Updates** distinguishes an inaccessible feed from a channel without releases. A portable or unverified copy links to the release page for a manual upgrade. A verified installation asks separately before downloading and launching Setup. See the [code signing policy](installer/README.md#sign-a-release).
+- Weather sends the selected city and coordinates to Open-Meteo. **Settings → Preferences and activity → Updates** checks GitHub Releases without credentials. Stable is the default. Choose Off to stop checks or Beta to include previews. Version 1.0.0 can notify you and link to a release. Download and install it manually using the steps above.
 - Diagnostics show a local summary. After confirmation a browser opens a GitHub draft with the displayed values. Review it before submitting. Issues may become public. See [Security](SECURITY.md).
 - Before removing or moving a copy, remove any connectors you enabled using its guides. Quit from the tray. Use **Installed apps** for Setup, or remove the portable folder you extracted. The profile stays on disk. Developer links refer to the source tree. For recovery, see [installation and rollback](installer/README.md).
 
 ## Build from source
 
-Use Git, stable Rust for `x86_64-pc-windows-msvc`, Visual Studio C++ build tools and a Windows SDK. Use the [tagged source](https://github.com/AshBergamo/Ilha/tree/v0.23.0-beta.1) to build this beta. To build your current checkout, start at `cargo build` in the project root. For a fresh copy of the tagged source, run the full block in PowerShell.
+Use Git, stable Rust for `x86_64-pc-windows-msvc`, Visual Studio C++ build tools and a Windows SDK. These commands build the current main branch. To reproduce a published version, check out its exact tag before building.
 
 ```powershell
-git clone --branch v0.23.0-beta.1 --depth 1 https://github.com/AshBergamo/Ilha.git Obsidiana
+git clone --branch main https://github.com/AshBergamo/Ilha.git Obsidiana
 Set-Location Obsidiana
 cargo build --release --locked
 cargo test --locked

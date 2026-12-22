@@ -28,23 +28,21 @@ Before inviting contributors, configure [GitHub rulesets](https://docs.github.co
 1. Verify the proposed commit, read its independent review, repeat the [maintenance trials](ai/TRIALS.md) when due and record hardware gaps in the [validation matrix](validation.md).
 2. Build a clean Windows checkout using [the packaging instructions](../installer/README.md). Check the license list and optional PresentMon digest. Verify that no developer paths, profile files, raw personal data or local signing material enter the artifacts.
 3. Run install, update, repair, sign-in, removal and rollback on disposable accounts. Include users without Codex or monitoring tools. Verify that connectors can be removed before changing directories. Save a private profile backup.
-4. For public distribution, sign the application **before** packaging and then sign Setup with the same trusted certificate. Verify both, timestamp the signatures and regenerate checksums after all signing. Plan certificate renewal as an explicit manual transition. Never put a key or a certificate password in this checkout. An approved private test build may be unsigned. Disclose this in the release notes and explain that in-app installation is unavailable.
+4. The owner chose unsigned packages for 1.0.0. Disclose this before installation in both READMEs, the installer guide and release notes. Check that Setup and the app are unsigned, verify the hashes and test the manual update path. Keep Windows protections and the updater’s trust checks intact. For other public versions, follow the signing policy below.
 5. Archive the exact corresponding source including Cargo.lock, build scripts and notices. In the following example, replace `TESTED_COMMIT_SHA` with the full commit ID from the verified build record and `VERSION` with the Cargo version without its leading `v`. Use a fresh output path. Verify the downloaded archive against an independently trusted digest.
 
    ```powershell
    git archive --format=zip --prefix=Obsidiana-VERSION/ -o ../Obsidiana-VERSION-Source.zip TESTED_COMMIT_SHA
    ```
 6. Prepare a draft on GitHub with the correct channel. Attach the x64 installer, portable ZIP, corresponding source ZIP and SHA-256 manifest. Check the four names, sizes and GitHub digests against the reviewed local files. Leave the release in draft if anything is missing or differs.
-7. A human with the required role publishes after review. Mark betas as prereleases and keep them out of the stable channel. For stable, resolve the [platform gates](validation.md), verify both channels against the signed feed and record any remaining unsupported configurations. Keep the previous installer for recovery.
+7. A human with the required role publishes after review. Mark betas as prereleases and keep them out of the stable channel. For stable, resolve the [platform gates](validation.md). Verify both GitHub release channels and the update path for this package. Record any unsupported configurations. Keep the previous installer for recovery.
 8. Verify the published tag resolves to the tested commit, confirm the prerelease flag and compare all four downloads with the originals. Link the verified release from [the changelog](../CHANGELOG.md) and update both READMEs when the recommended download changes.
 
 ## Code signing policy
 
-Only use a reviewed, clean revision on a trusted release machine with owner authorization. Keep the certificate key under the control of the publisher, outside this repository and PR builds. Review contributions under [the project policy](../CONTRIBUTING.md). Use the [signing procedure](../installer/README.md#sign-a-release) and check both the signed files and the final hashes. An unsigned test build needs a manual transition to the first signed build. A different signing certificate also requires a manual upgrade.
+Build from a reviewed, clean revision. The owner authorized unsigned packaging for 1.0.0. This decision does not authorize publication. Windows may warn about the publisher or block execution. SHA-256 verifies file integrity against a trusted digest. It cannot establish publisher identity. The update checker can link to the release page. Installation stays manual, including the first upgrade to a signed version.
 
-The local RC has no production signature. No signing service or endorsement is implied. For open source, evaluate [SignPath Foundation eligibility](https://signpath.org/terms) after the repository is public. Check the published source and build, maintainer roles, MFA, privacy notices, optional components and the provider’s signing workflow. The Windows store procedure assumes a dedicated publishing identity. A hosted signing service requires its own approved build integration and a review of publisher isolation and certificate rotation before enabling in-app installation. Matching file metadata alone cannot isolate publishers sharing a signing key.
-
-Making a repository public can expose existing prereleases, including unsigned assets. Inspect the existing releases, history and workflow logs first. Keep test artifacts private. Visibility changes do not create a stable release.
+For subsequent public versions, sign the app before packaging, then sign Setup with the same trusted certificate. Follow the [signing procedure](../installer/README.md#sign-a-release), verify both signatures and timestamps, and regenerate checksums after signing. Keep the signing key outside the checkout and PR builds. Certificate changes require a manual upgrade.
 
 ## What the app accepts
 

@@ -1,15 +1,11 @@
 # Changelog
 
-## 1.0.0-rc.2 · unreleased Windows candidate
+## 1.0.0 · Unreleased
 
-- Use the Onyx icon for the application, notification area, version rows in Updates and Diagnostics, and Setup. Include small sizes for display scaling and a larger image for Explorer.
-
-## 1.0.0-rc.1 · unreleased Windows candidate
-
-- Order release candidates after betas and before the stable release in both Windows version resources and update checks.
-- Distinguish an inaccessible feed from a channel without a release. Retry a failed check after an hour. Avoid repeating an unchanged offer during a session on the same channel.
-- Direct portable and unverified copies to a manual update. Recheck the selected channel on confirmation and verify the signed installer identity, timestamp and exact version.
-- Add optional Windows SDK signing for the app and Inno Setup. The local unsigned test build cannot authorize an in-app install. No signing provider has been enrolled.
+- Use the Onyx icon in the app, notification area, Updates, Diagnostics and Setup. Include 15 sizes for the tray and Explorer.
+- Distinguish an inaccessible update feed from an empty stable channel. Retry failed checks after an hour and avoid repeated notifications for the same offer.
+- Prepare unsigned Windows x64 packages. Windows may show an unknown publisher warning. Updates link to GitHub for manual installation. See the [installation guide](installer/README.md).
+- Order betas, release candidates and stable versions consistently in Windows and the update checker. Keep in-app installation restricted to verified, same-certificate upgrades with separate download and launch confirmations.
 
 ## [v0.23.0-beta.1](https://github.com/AshBergamo/Ilha/releases/tag/v0.23.0-beta.1) · 2026-12-21 · prerelease
 
