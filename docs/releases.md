@@ -6,7 +6,7 @@ The owner and authorized maintainers have equal authority to approve a third-par
 
 - **Beta** The owner or a maintainer can publish `vX.Y.Z-beta.N` as a prerelease.
 - **Candidate** Keep `vX.Y.Z-rc.N` local until distribution is authorized. If released, mark it as a prerelease.
-- **Stable** Only the owner can approve and publish `vX.Y.Z` as stable. A merge is never a release.
+- **Stable** Build and publish stable releases from `main`. Only the owner can approve and publish `vX.Y.Z` as stable. A merge is never a release.
 - Use English for documentation, reviews, release notes and commits. Keep the Portuguese user guide current.
 
 ## Where versions belong
@@ -14,7 +14,7 @@ The owner and authorized maintainers have equal authority to approve a third-par
 Use one [GitHub Release](https://github.com/AshBergamo/Ilha/releases) per new app version selected for distribution. A change limited to contributor rules, documentation, tests or CI must never trigger a version bump, tag or release. For example, updating AGENTS.md after a beta leaves the published tag and its assets untouched. Commit subjects explain what changed and where. Keep local builds and binaries out of Git. A version bump, branch push or tag alone does not complete a release.
 
 - Match the version in Cargo.toml, Cargo.lock, the package names, the tag and the release title. Prefix the tag with `v`. Include the version and a short description in the English title.
-- Point the tag at the exact tested source commit, even if documentation has since advanced. Never move a published tag or replace its files. Ship corrections under a new version.
+- Point the tag at the exact tested source commit. Never move a published tag or replace its files. Ship corrections under a new version.
 - In the English release notes, include changes, installation and recovery instructions, signing status, test evidence and known limitations. Keep the existing repository visibility.
 
 ## Repository controls
@@ -24,6 +24,10 @@ The Windows workflow runs with read-only repository access. It neither requests 
 Before inviting contributors, configure [GitHub rulesets](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets) for the default branch and release tags. Require successful Windows checks. Require PR review for outside changes, allowing only the designated maintainer role to bypass the extra approval on its own work. Keep the test gate separate with no routine bypass. For stable tags restrict creation to the owner. Use a narrower prerelease naming rule for beta publishers, prohibit tag rewrites, keep signing credentials outside PR jobs and test all roles with a disposable repository. Written policy and CI alone cannot enforce release permissions. Actual controls depend on the repository plan and role assignments.
 
 ## Candidate checklist
+
+For a stable release, merge the reviewed changes first. Fetch `origin/main`, fast-forward a clean local `main` and verify that `HEAD` equals `origin/main`. Record the full commit ID and confirm that Windows CI passed on that exact commit. Run the checks and build the installer, portable ZIP, source archive and checksums from this checkout. Do not reuse PR artifacts even when the source trees match.
+
+For stable publication, fetch again and compare `origin/main` with the recorded commit ID. If it has advanced, keep the release in draft and repeat the checks and packaging on the new tip. After owner approval, create any new stable tag at the full recorded `main` commit ID. Select that tag in the release form. Before publishing, verify that both the remote tag and `origin/main` resolve to the recorded commit. Stop on any mismatch and leave existing tags untouched.
 
 1. Verify the proposed commit, read its independent review, repeat the [maintenance trials](ai/TRIALS.md) when due and record hardware gaps in the [validation matrix](validation.md).
 2. Build a clean Windows checkout using [the packaging instructions](../installer/README.md). Check the license list and optional PresentMon digest. Verify that no developer paths, profile files, raw personal data or local signing material enter the artifacts.

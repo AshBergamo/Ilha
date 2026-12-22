@@ -2,7 +2,7 @@
 
 Use English for commit subjects, commit bodies, the primary README, PRs and developer documentation. Keep the Portuguese README as a translation. Each commit subject must describe what changed and where. A version or issue number may add context, but never use it as the whole subject.
 
-**Distribution** Create a GitHub Release only when distributing a new version of the app. Changes limited to repository rules, documentation, tests or CI get descriptive commits only. Do not bump the app version, create a tag or publish a release for them. Put the version in the tag and release title. Tag the exact tested build commit. Follow the [release checklist](docs/releases.md) for approval, assets and verification. Mark betas as prereleases. Only the owner publishes stable versions.
+**Distribution** Create a GitHub Release only when distributing a new version of the app. Changes limited to repository rules, documentation, tests or CI get descriptive commits only. Do not bump the app version, create a tag or publish a release for them. Put the version in the tag and release title. Tag the exact tested build commit. Build stable releases from a clean, synchronized `main` after Windows CI passes on that commit. Only the owner publishes stable versions. Mark betas as prereleases. Follow the [release checklist](docs/releases.md) for approval, assets and verification.
 
 Windows x64, native Rust. You can work from this checkout alone. No private notes, accounts or previous chats are prerequisites.
 
