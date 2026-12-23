@@ -114,6 +114,7 @@ try {
     }
     $manifest = @(
         'LICENSE', 'NOTICE.md', 'README.md', 'README.pt-BR.md', 'SECURITY.md', 'CHANGELOG.md',
+        'docs/images/obsidiana-onyx.png',
         'installer/README.md', 'docs/images/home-en.png', 'docs/images/options-en.png',
         'docs/images/home-pt-BR.png', 'docs/images/options-pt-BR.png',
         'licenses/windows-rs-MIT.txt', 'licenses/icon-references.txt', 'assets/Geist-OFL.txt', 'assets/Figtree-OFL.txt',

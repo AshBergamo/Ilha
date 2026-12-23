@@ -1,4 +1,8 @@
-# Obsidiana
+<p align="center">
+  <img src="docs/images/obsidiana-onyx.png" width="112" height="112" alt="">
+</p>
+
+<h1 align="center">Obsidiana</h1>
 
 [English](README.md) · [Histórico](CHANGELOG.md) · [Resultados](docs/validation.md) · [Como contribuir](CONTRIBUTING.md) · [Relatar um erro ou sugerir uma melhoria](https://github.com/AshBergamo/Ilha/issues/new/choose)
 
