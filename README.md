@@ -20,7 +20,7 @@ The target is Windows 10 build 17763 or later and Windows 11 on x64. See the [va
 
 **CPU temperature (optional).** Neither the installer nor the portable ZIP includes Core Temp. If **Performance** already shows a CPU temperature, you’re all set. If it shows `—`, you can install [Core Temp from ALCPU](https://www.alcpu.com/CoreTemp/) separately and keep it running with shared memory enabled. On supported single-socket systems, Obsidiana shows the hottest core reported by Core Temp.
 
-1. Open [official releases](https://github.com/AshBergamo/Ilha/releases). If 1.0.0 has no release with attached files, it is still in preparation. The [unsigned beta](https://github.com/AshBergamo/Ilha/releases/tag/v0.23.0-beta.1) is a separate prerelease.
+1. Open [Obsidiana v1.0.0 for Windows x64](https://github.com/AshBergamo/Ilha/releases/tag/v1.0.0), the stable release.
 2. In **Assets**, choose the x64 installer or portable ZIP. Before opening it, compare its SHA-256 with the matching filename in that version’s `-SHA256.txt` file. In PowerShell, run the following command in the download folder, substituting the actual filename. A match verifies integrity against that list. It cannot verify publisher identity.
 
    ```powershell

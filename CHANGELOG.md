@@ -1,10 +1,12 @@
 # Changelog
 
-## 1.0.0 · Unreleased
+## [v1.0.0](https://github.com/AshBergamo/Ilha/releases/tag/v1.0.0) · 2026-12-23 · stable
 
 - Use the Onyx icon in the app, notification area, Updates, Diagnostics and Setup. Include 15 sizes for the tray and Explorer.
 - Distinguish an inaccessible update feed from an empty stable channel. Retry failed checks after an hour and avoid repeated notifications for the same offer.
-- Prepare unsigned Windows x64 packages. Windows may show an unknown publisher warning. Updates link to GitHub for manual installation. See the [installation guide](installer/README.md).
+- Ship unsigned Windows x64 packages. Windows may show an unknown publisher warning. Updates link to GitHub for manual installation. See the [installation guide](installer/README.md).
+- Start opening the panel sooner and load per-app audio sessions on demand. Preserve the tab indicator's motion during quick switches.
+- Reduce background work when Windows notification events are unavailable and reading the list is slow. The first alert after a quiet period may take up to half a second longer.
 - Order betas, release candidates and stable versions consistently in Windows and the update checker. Keep in-app installation restricted to verified, same-certificate upgrades with separate download and launch confirmations.
 
 ## [v0.23.0-beta.1](https://github.com/AshBergamo/Ilha/releases/tag/v0.23.0-beta.1) · 2026-12-21 · prerelease
